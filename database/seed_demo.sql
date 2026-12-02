@@ -27,9 +27,9 @@ INSERT IGNORE INTO `user_roles` (`user_id`, `role_id`) VALUES
 
 -- 3. Bệnh nhân minh họa (is_demo = 1)
 INSERT INTO `patients` (`id`, `patient_code`, `full_name`, `gender`, `date_of_birth`, `phone`, `address`, `is_demo`) VALUES
-  (1, 'BN-DEMO-001', 'Bệnh nhân Minh họa A', 'Nam', '1962-05-14', '0900-000-001', 'Khoa Nội Tổng hợp (Dữ liệu minh họa)', 1),
-  (2, 'BN-DEMO-002', 'Bệnh nhân Minh họa B', 'Nữ', '1958-11-22', '0900-000-002', 'Khoa Tim mạch (Dữ liệu minh họa)', 1),
-  (3, 'BN-DEMO-003', 'Bệnh nhân Minh họa C', 'Nam', '1970-03-08', '0900-000-003', 'Khoa Hồi sức tích cực (Dữ liệu minh họa)', 1)
+  (1, 'BN-DEMO-001', 'Bệnh nhân Minh họa A', 'Nam', '1962-05-14', '0900-000-001', 'Khoa Nội Tổng hợp', 1),
+  (2, 'BN-DEMO-002', 'Bệnh nhân Minh họa B', 'Nữ', '1958-11-22', '0900-000-002', 'Khoa Tim mạch', 1),
+  (3, 'BN-DEMO-003', 'Bệnh nhân Minh họa C', 'Nam', '1970-03-08', '0900-000-003', 'Khoa Hồi sức tích cực', 1)
 ON DUPLICATE KEY UPDATE
   `full_name` = VALUES(`full_name`),
   `gender` = VALUES(`gender`),
