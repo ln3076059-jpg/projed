@@ -1,5 +1,6 @@
 package com.hospital.datamining.model;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hospital.datamining.algorithm.*;
 import com.hospital.datamining.algorithm.apriori.AprioriAlgorithm;
 import com.hospital.datamining.algorithm.fpgrowth.FPGrowthAlgorithm;
@@ -24,6 +25,7 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,26 +33,43 @@ public class MiningService {
 
     private final Map<String, AssociationMiningAlgorithm> algorithms;
     private final DatasetRepository datasetRepository;
+    private final DatasetVersionRepository datasetVersionRepository;
+    private final PreprocessingRunRepository preprocessingRunRepository;
+    private final SplitManifestRepository splitManifestRepository;
     private final DrugMappingRepository drugMappingRepository;
+    private final VersionedDrugMappingRepository versionedDrugMappingRepository;
     private final MiningTransactionRepository miningTransactionRepository;
     private final MiningRunRepository miningRunRepository;
     private final FrequentItemsetRepository frequentItemsetRepository;
     private final AssociationRuleRepository associationRuleRepository;
     private final AuditLogService auditLogService;
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final Set<Long> activeRunIds = ConcurrentHashMap.newKeySet();
 
     @Value("${app.storage.experiments-dir:experiments}")
     private String experimentsDir;
 
+    @Value("${app.mining.default-seed:42}")
+    private long defaultSeed;
+
     public MiningService(
             DatasetRepository datasetRepository,
+            DatasetVersionRepository datasetVersionRepository,
+            PreprocessingRunRepository preprocessingRunRepository,
+            SplitManifestRepository splitManifestRepository,
             DrugMappingRepository drugMappingRepository,
+            VersionedDrugMappingRepository versionedDrugMappingRepository,
             MiningTransactionRepository miningTransactionRepository,
             MiningRunRepository miningRunRepository,
             FrequentItemsetRepository frequentItemsetRepository,
             AssociationRuleRepository associationRuleRepository,
             AuditLogService auditLogService) {
         this.datasetRepository = datasetRepository;
+        this.datasetVersionRepository = datasetVersionRepository;
+        this.preprocessingRunRepository = preprocessingRunRepository;
+        this.splitManifestRepository = splitManifestRepository;
         this.drugMappingRepository = drugMappingRepository;
+        this.versionedDrugMappingRepository = versionedDrugMappingRepository;
         this.miningTransactionRepository = miningTransactionRepository;
         this.miningRunRepository = miningRunRepository;
         this.frequentItemsetRepository = frequentItemsetRepository;
@@ -72,13 +91,38 @@ public class MiningService {
         if (!algorithms.containsKey(algoKey)) {
             throw new BusinessValidationException("Thuật toán không hợp lệ: " + algorithmName);
         }
+        if (req.getMinSupport() < 0.001 || req.getMinSupport() > 1.0) {
+            throw new BusinessValidationException("Min Support phải nằm trong đoạn [0.001, 1.0].");
+        }
+        if (req.getMinConfidence() < 0.01 || req.getMinConfidence() > 1.0) {
+            throw new BusinessValidationException("Min Confidence phải nằm trong đoạn [0.01, 1.0].");
+        }
+        if (req.getMaxItemsetSize() < 2 || req.getMaxItemsetSize() > 5) {
+            throw new BusinessValidationException("Max Itemset Size phải nằm trong đoạn [2, 5].");
+        }
 
         String method = "TEMPORAL".equalsIgnoreCase(req.getTransactionMethod()) ? "TEMPORAL" : "ADMISSION";
         String splitScope = normalizeSplitScope(req.getSplitScope());
 
+        Long prId = req.getPreprocessingRunId();
+        if (prId == null) {
+            prId = preprocessingRunRepository.findTopByDatasetIdOrderByCreatedAtDesc(dataset.getId())
+                    .map(PreprocessingRun::getId).orElse(null);
+        }
+        Long splitManifestId = prId != null
+                ? splitManifestRepository.findByPreprocessingRunId(prId).map(SplitManifest::getId).orElse(null)
+                : splitManifestRepository.findTopByDatasetIdOrderByCreatedAtDesc(dataset.getId()).map(SplitManifest::getId).orElse(null);
+        Optional<DatasetVersion> dv = datasetVersionRepository.findTopByDatasetIdOrderByCreatedAtDesc(dataset.getId());
+
         MiningRun run = new MiningRun();
-        run.setRunCode(algoKey.substring(0, 3) + "-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS")));
+        run.setRunCode(algoKey.substring(0, 3) + "-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"))
+                + "-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase(Locale.ROOT));
         run.setDatasetId(dataset.getId());
+        run.setPreprocessingRunId(prId);
+        run.setSplitManifestId(splitManifestId);
+        run.setDatasetVersionId(dv.map(DatasetVersion::getId).orElse(null));
+        run.setDatasetChecksum(dv.map(DatasetVersion::getSha256Checksum).orElse(null));
+        run.setRandomSeed(defaultSeed);
         run.setAlgorithmName(algoKey);
         run.setTransactionMethod(method);
         run.setSplitScope(splitScope);
@@ -89,6 +133,22 @@ public class MiningService {
         run.setMaxItemsetSize(req.getMaxItemsetSize());
         run.setStatus("PENDING");
         run.setCreatedBy(username);
+        try {
+            Map<String, Object> snapshot = new LinkedHashMap<>();
+            snapshot.put("algorithm", algoKey);
+            snapshot.put("method", method);
+            snapshot.put("splitScope", splitScope);
+            snapshot.put("minSupport", req.getMinSupport());
+            snapshot.put("minConfidence", req.getMinConfidence());
+            snapshot.put("minLift", req.getMinLift());
+            snapshot.put("minSupportCount", req.getMinSupportCount());
+            snapshot.put("maxItemsetSize", req.getMaxItemsetSize());
+            snapshot.put("preprocessingRunId", prId);
+            snapshot.put("splitManifestId", splitManifestId);
+            snapshot.put("seed", defaultSeed);
+            run.setConfigSnapshotJson(objectMapper.writeValueAsString(snapshot));
+        } catch (Exception ignored) {
+        }
         return miningRunRepository.save(run);
     }
 
@@ -99,16 +159,21 @@ public class MiningService {
 
     @Transactional
     public MiningRun executeMiningRun(Long runId) {
+        if (!activeRunIds.add(runId)) {
+            throw new BusinessValidationException("Tác vụ khai phá #" + runId + " đang được thực thi.");
+        }
         MiningRun run = miningRunRepository.findById(runId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy mining run ID=" + runId));
-
-        run.setStatus("RUNNING");
-        run.setStartedAt(LocalDateTime.now());
-        run = miningRunRepository.save(run);
-
         try {
+            if ("COMPLETED".equals(run.getStatus())) {
+                return run;
+            }
+            run.setStatus("RUNNING");
+            run.setStartedAt(LocalDateTime.now());
+            run = miningRunRepository.save(run);
+
             List<MiningTransaction> dbTransactions = loadTransactionsForScope(
-                    run.getDatasetId(), run.getTransactionMethod(), run.getSplitScope());
+                    run.getDatasetId(), run.getPreprocessingRunId(), run.getTransactionMethod(), run.getSplitScope());
             if (dbTransactions.isEmpty()) {
                 throw new BusinessValidationException("Không có tập giao dịch cho phương pháp "
                         + run.getTransactionMethod() + " / " + run.getSplitScope() + ". Vui lòng chạy tiền xử lý trước.");
@@ -135,10 +200,7 @@ public class MiningService {
             AssociationMiningAlgorithm algo = algorithms.get(run.getAlgorithmName());
             MiningResult result = algo.mine(domainTxs, config);
 
-            Map<String, String> codeToName = drugMappingRepository
-                    .findByDatasetIdOrderByOccurrenceCountDesc(run.getDatasetId())
-                    .stream()
-                    .collect(Collectors.toMap(DrugMapping::getDrugCode, DrugMapping::getCanonicalName, (a, b) -> a));
+            Map<String, String> codeToName = resolveCodeToNameMap(run.getDatasetId(), run.getPreprocessingRunId());
 
             persistFrequentItemsets(run.getId(), result.getFrequentItemsets(), codeToName);
             persistRules(run.getId(), result.getRules(), codeToName);
@@ -156,21 +218,48 @@ public class MiningService {
             run = miningRunRepository.save(run);
 
             auditLogService.log(run.getCreatedBy(), "RUN_MINING_" + run.getAlgorithmName(), "MiningRun#" + run.getId(),
-                    "Tx=" + run.getTotalTransactions() + ", Itemsets=" + run.getFrequentItemsetCount() + ", Rules=" + run.getRuleCount());
+                    "Tx=" + run.getTotalTransactions() + ", Scope=" + run.getSplitScope()
+                            + ", Itemsets=" + run.getFrequentItemsetCount() + ", Rules=" + run.getRuleCount());
             return run;
         } catch (Exception ex) {
             run.setStatus("FAILED");
             run.setErrorMessage(ex.getMessage());
             run.setCompletedAt(LocalDateTime.now());
             return miningRunRepository.save(run);
+        } finally {
+            activeRunIds.remove(runId);
         }
     }
 
-    private List<MiningTransaction> loadTransactionsForScope(Long datasetId, String method, String splitScope) {
+    public List<MiningTransaction> loadTransactionsForScope(Long datasetId, Long preprocessingRunId, String method, String splitScope) {
+        List<MiningTransaction> txs;
+        if (preprocessingRunId != null) {
+            if ("ALL".equalsIgnoreCase(splitScope)) {
+                txs = miningTransactionRepository.findWithItemsByPreprocessingRunAndMethod(preprocessingRunId, method);
+            } else {
+                txs = miningTransactionRepository.findWithItemsByPreprocessingRunAndMethodAndSplit(preprocessingRunId, method, splitScope);
+            }
+            if (!txs.isEmpty()) {
+                return txs;
+            }
+        }
         if ("ALL".equalsIgnoreCase(splitScope)) {
             return miningTransactionRepository.findWithItemsByDatasetAndMethod(datasetId, method);
         }
         return miningTransactionRepository.findWithItemsByDatasetAndMethodAndSplit(datasetId, method, splitScope);
+    }
+
+    public Map<String, String> resolveCodeToNameMap(Long datasetId, Long preprocessingRunId) {
+        if (preprocessingRunId != null) {
+            List<VersionedDrugMapping> vList = versionedDrugMappingRepository.findByPreprocessingRunIdOrderByOccurrenceCountDesc(preprocessingRunId);
+            if (!vList.isEmpty()) {
+                return vList.stream().collect(Collectors.toMap(
+                        VersionedDrugMapping::getDrugCode, VersionedDrugMapping::getCanonicalName, (a, b) -> a));
+            }
+        }
+        return drugMappingRepository.findByDatasetIdOrderByOccurrenceCountDesc(datasetId)
+                .stream()
+                .collect(Collectors.toMap(DrugMapping::getDrugCode, DrugMapping::getCanonicalName, (a, b) -> a));
     }
 
     private void persistFrequentItemsets(Long runId, List<Itemset> itemsets, Map<String, String> codeToName) {
@@ -213,8 +302,10 @@ public class MiningService {
             entity.setConfidence(r.getConfidence());
             entity.setLift(r.getLift());
             entity.setLeverage(r.getLeverage());
-            entity.setConviction(r.getConviction());
+            entity.setConviction(RuleMetricsCalculator.toDbFiniteConviction(r.getConviction()));
             entity.setEvidenceStatus("PENDING_EVALUATION");
+            entity.setValidationEvidenceStatus("PENDING_EVALUATION");
+            entity.setTestEvidenceStatus("PENDING_EVALUATION");
 
             for (String code : r.getAntecedent()) {
                 AssociationRuleItem item = new AssociationRuleItem();
@@ -260,7 +351,7 @@ public class MiningService {
                             r.getConfidence(),
                             r.getLift(),
                             r.getLeverage(),
-                            r.getConviction()
+                            RuleMetricsCalculator.toDbFiniteConviction(r.getConviction())
                     );
                 }
             }

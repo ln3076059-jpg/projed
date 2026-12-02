@@ -13,6 +13,9 @@ public class DataQualityReport {
     @Column(name = "dataset_id", nullable = false)
     private Long datasetId;
 
+    @Column(name = "preprocessing_run_id")
+    private Long preprocessingRunId;
+
     @Column(name = "total_raw_rows", nullable = false)
     private Long totalRawRows = 0L;
 
@@ -33,6 +36,12 @@ public class DataQualityReport {
 
     @Column(name = "invalid_date_rows", nullable = false)
     private Long invalidDateRows = 0L;
+
+    @Column(name = "unmapped_drugs_count", nullable = false)
+    private Long unmappedDrugsCount = 0L;
+
+    @Column(name = "temporal_skipped_missing_date", nullable = false)
+    private Long temporalSkippedMissingDate = 0L;
 
     @Column(name = "unique_patients", nullable = false)
     private Long uniquePatients = 0L;
@@ -59,6 +68,8 @@ public class DataQualityReport {
     public void setId(Long id) { this.id = id; }
     public Long getDatasetId() { return datasetId; }
     public void setDatasetId(Long datasetId) { this.datasetId = datasetId; }
+    public Long getPreprocessingRunId() { return preprocessingRunId; }
+    public void setPreprocessingRunId(Long preprocessingRunId) { this.preprocessingRunId = preprocessingRunId; }
     public Long getTotalRawRows() { return totalRawRows; }
     public void setTotalRawRows(Long totalRawRows) { this.totalRawRows = totalRawRows; }
     public Long getValidRows() { return validRows; }
@@ -73,6 +84,10 @@ public class DataQualityReport {
     public void setMissingHadmRows(Long missingHadmRows) { this.missingHadmRows = missingHadmRows; }
     public Long getInvalidDateRows() { return invalidDateRows; }
     public void setInvalidDateRows(Long invalidDateRows) { this.invalidDateRows = invalidDateRows; }
+    public Long getUnmappedDrugsCount() { return unmappedDrugsCount; }
+    public void setUnmappedDrugsCount(Long unmappedDrugsCount) { this.unmappedDrugsCount = unmappedDrugsCount; }
+    public Long getTemporalSkippedMissingDate() { return temporalSkippedMissingDate; }
+    public void setTemporalSkippedMissingDate(Long temporalSkippedMissingDate) { this.temporalSkippedMissingDate = temporalSkippedMissingDate; }
     public Long getUniquePatients() { return uniquePatients; }
     public void setUniquePatients(Long uniquePatients) { this.uniquePatients = uniquePatients; }
     public Long getUniqueAdmissions() { return uniqueAdmissions; }

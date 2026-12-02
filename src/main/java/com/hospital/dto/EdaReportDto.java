@@ -25,6 +25,20 @@ public class EdaReportDto {
     private List<List<Long>> heatmapMatrix;
     private String notes;
 
+    // P1 Advanced EDA Fields
+    private long patientsInRawCohort;
+    private long admissionsInRawCohort;
+    private double duplicateRatePercent;
+    private long rareDrugCount;
+    private double rareDrugRatePercent;
+    private Map<String, Double> drugsPerPatientStats;
+    private Map<String, Double> drugsPerAdmissionStats;
+    private Map<String, Double> txLengthStats;
+    private List<NameCountDto> drugTypeDist;
+    private List<NameCountDto> routeDist;
+    private List<NameCountDto> drugByDiagnosisGroup;
+    private Map<String, Object> beforeAfterStats;
+
     public Long getDatasetId() { return datasetId; }
     public void setDatasetId(Long datasetId) { this.datasetId = datasetId; }
     public String getDatasetName() { return datasetName; }
@@ -65,4 +79,28 @@ public class EdaReportDto {
     public void setHeatmapMatrix(List<List<Long>> heatmapMatrix) { this.heatmapMatrix = heatmapMatrix; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
+    public long getPatientsInRawCohort() { return patientsInRawCohort; }
+    public void setPatientsInRawCohort(long patientsInRawCohort) { this.patientsInRawCohort = patientsInRawCohort; }
+    public long getAdmissionsInRawCohort() { return admissionsInRawCohort; }
+    public void setAdmissionsInRawCohort(long admissionsInRawCohort) { this.admissionsInRawCohort = admissionsInRawCohort; }
+    public double getDuplicateRatePercent() { return duplicateRatePercent; }
+    public void setDuplicateRatePercent(double duplicateRatePercent) { this.duplicateRatePercent = duplicateRatePercent; }
+    public long getRareDrugCount() { return rareDrugCount; }
+    public void setRareDrugCount(long rareDrugCount) { this.rareDrugCount = rareDrugCount; }
+    public double getRareDrugRatePercent() { return rareDrugRatePercent; }
+    public void setRareDrugRatePercent(double rareDrugRatePercent) { this.rareDrugRatePercent = rareDrugRatePercent; }
+    public Map<String, Double> getDrugsPerPatientStats() { return drugsPerPatientStats; }
+    public void setDrugsPerPatientStats(Map<String, Double> drugsPerPatientStats) { this.drugsPerPatientStats = drugsPerPatientStats; }
+    public Map<String, Double> getDrugsPerAdmissionStats() { return drugsPerAdmissionStats; }
+    public void setDrugsPerAdmissionStats(Map<String, Double> drugsPerAdmissionStats) { this.drugsPerAdmissionStats = drugsPerAdmissionStats; }
+    public Map<String, Double> getTxLengthStats() { return txLengthStats; }
+    public void setTxLengthStats(Map<String, Double> txLengthStats) { this.txLengthStats = txLengthStats; }
+    public List<NameCountDto> getDrugTypeDist() { return drugTypeDist; }
+    public void setDrugTypeDist(List<NameCountDto> drugTypeDist) { this.drugTypeDist = drugTypeDist; }
+    public List<NameCountDto> getRouteDist() { return routeDist; }
+    public void setRouteDist(List<NameCountDto> routeDist) { this.routeDist = routeDist; }
+    public List<NameCountDto> getDrugByDiagnosisGroup() { return drugByDiagnosisGroup; }
+    public void setDrugByDiagnosisGroup(List<NameCountDto> drugByDiagnosisGroup) { this.drugByDiagnosisGroup = drugByDiagnosisGroup; }
+    public Map<String, Object> getBeforeAfterStats() { return beforeAfterStats; }
+    public void setBeforeAfterStats(Map<String, Object> beforeAfterStats) { this.beforeAfterStats = beforeAfterStats; }
 }

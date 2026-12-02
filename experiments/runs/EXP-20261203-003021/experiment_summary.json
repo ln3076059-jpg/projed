@@ -1,0 +1,11 @@
+{
+  "experimentCode" : "EXP-20261203-003021",
+  "datasetId" : 1,
+  "preprocessingRunId" : 6,
+  "gridCombinationsEvaluated" : 320,
+  "equivalenceViolations" : 0,
+  "bestRunCode" : "FP_-20261203003654382-3E18",
+  "bestAlgorithm" : "FP_GROWTH",
+  "bestMethod" : "TEMPORAL",
+  "bestRationale" : "FP_GROWTH (Method=TEMPORAL, minSup=0.15, minConf=0.50, minLift=1.20): Val F1@5=0.2563, NDCG@5=0.3281, MRR=0.5811, RelaxedRetention=85.61%, QueryCov=97.86%, Time=14ms"
+}

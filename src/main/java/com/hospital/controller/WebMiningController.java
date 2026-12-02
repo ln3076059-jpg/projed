@@ -373,11 +373,16 @@ public class WebMiningController {
     }
 
     @GetMapping("/compare")
-    public String comparePage(@RequestParam(defaultValue = "") String q, Model model) {
+    public String comparePage(
+            @RequestParam(defaultValue = "") String q,
+            @RequestParam(defaultValue = "ALL") String method,
+            Model model) {
         model.addAttribute("activePage", "compare");
         model.addAttribute("q", q);
+        model.addAttribute("method", method);
         String key = q.trim().toLowerCase();
         List<MiningRun> runs = miningRunRepository.findByStatusOrderByStartedAtDesc("COMPLETED").stream()
+                .filter(r -> "ALL".equalsIgnoreCase(method) || method.equalsIgnoreCase(r.getTransactionMethod()))
                 .filter(r -> key.isEmpty() || r.getRunCode().toLowerCase().contains(key) || r.getAlgorithmName().toLowerCase().contains(key))
                 .toList();
         List<EvaluationResult> evals = evaluationResultRepository.findAllByOrderByEvaluatedAtDesc();
@@ -442,14 +447,47 @@ public class WebMiningController {
         return "redirect:/models";
     }
 
+    @PostMapping("/models/{id}/approve")
+    public String approveModelWeb(
+            @PathVariable Long id,
+            @RequestParam(required = false) String rationale,
+            Authentication auth,
+            RedirectAttributes ra) {
+        try {
+            ModelVersion mv = modelVersionService.approveModel(id, rationale, auth.getName());
+            ra.addFlashAttribute("successMessage", "Đã phê duyệt mô hình " + mv.getVersionCode());
+        } catch (Exception ex) {
+            ra.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/models";
+    }
+
     @PostMapping("/models/{id}/activate")
     public String activateModelWeb(
             @PathVariable Long id,
             @RequestParam(required = false) String rationale,
             Authentication auth,
             RedirectAttributes ra) {
-        ModelVersion mv = modelVersionService.activateModel(id, rationale, auth.getName());
-        ra.addFlashAttribute("successMessage", "Đã kích hoạt mô hình " + mv.getVersionCode() + " cho chức năng phân tích tổ hợp thuốc.");
+        try {
+            ModelVersion mv = modelVersionService.activateModel(id, rationale, auth.getName());
+            ra.addFlashAttribute("successMessage", "Đã kích hoạt mô hình " + mv.getVersionCode() + " cho chức năng phân tích tổ hợp thuốc.");
+        } catch (Exception ex) {
+            ra.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/models";
+    }
+
+    @PostMapping("/models/rollback")
+    public String rollbackModelWeb(
+            @RequestParam(required = false) String rationale,
+            Authentication auth,
+            RedirectAttributes ra) {
+        try {
+            ModelVersion mv = modelVersionService.rollbackToPrevious(rationale, auth.getName());
+            ra.addFlashAttribute("successMessage", "Đã rollback về mô hình " + mv.getVersionCode());
+        } catch (Exception ex) {
+            ra.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/models";
     }
 

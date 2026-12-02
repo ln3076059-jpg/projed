@@ -108,10 +108,18 @@ class HospitalDrugMiningIntegrationTest {
         assertEquals(apRun.getFrequentItemsetCount(), fpRun.getFrequentItemsetCount());
         assertEquals(apRun.getRuleCount(), fpRun.getRuleCount());
 
-        List<EvaluationResult> evals = evaluationService.evaluateRun(fpRun.getId(), "VALIDATION", "testadmin");
-        assertEquals(3, evals.size());
+        List<EvaluationResult> valEvals = evaluationService.evaluateRun(fpRun.getId(), "VALIDATION", "testadmin");
+        assertEquals(3, valEvals.size());
 
         ModelVersion mv = modelVersionService.createFromRun(fpRun.getId(), "TEST-MODEL-1", "Validated in test", "testadmin");
+        // Chưa đánh giá TEST thì không thể kích hoạt (Gate lifecycle)
+        assertThrows(com.hospital.exception.BusinessValidationException.class,
+                () -> modelVersionService.activateModel(mv.getId(), "Premature activation", "testadmin"));
+
+        List<EvaluationResult> testEvals = evaluationService.evaluateRun(fpRun.getId(), "TEST", "testadmin");
+        assertEquals(3, testEvals.size());
+
+        modelVersionService.approveModel(mv.getId(), "Approved in test", "testadmin");
         modelVersionService.activateModel(mv.getId(), "Activated in test", "testadmin");
 
         RecommendationRequestDto recReq = new RecommendationRequestDto();

@@ -10,6 +10,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 
 @Configuration
 @EnableMethodSecurity
@@ -31,7 +32,7 @@ public class SecurityConfig {
                                 "/api/preprocessing/**",
                                 "/api/mining/**",
                                 "/api/evaluation/**",
-                                "/api/models/*/activate",
+                                "/api/models/**",
                                 "/datasets/**",
                                 "/preprocessing/**",
                                 "/mining/**",
@@ -57,6 +58,7 @@ public class SecurityConfig {
                 )
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                        .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
                 )
                 .httpBasic(Customizer.withDefaults());
 

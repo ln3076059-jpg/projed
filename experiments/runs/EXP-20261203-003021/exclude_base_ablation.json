@@ -1,0 +1,11 @@
+{
+  "minSupport" : 0.1,
+  "minConfidence" : 0.5,
+  "minLift" : 1.2,
+  "withBaseFluidsTransactions" : 90,
+  "withBaseFluidsItemsets" : 8531,
+  "withBaseFluidsRules" : 16167,
+  "excludeBaseFluidsTransactions" : 90,
+  "excludeBaseFluidsItemsets" : 4036,
+  "excludeBaseFluidsRules" : 7184
+}

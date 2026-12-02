@@ -13,6 +13,9 @@ public class CleanedPrescription {
     @Column(name = "dataset_id", nullable = false)
     private Long datasetId;
 
+    @Column(name = "preprocessing_run_id")
+    private Long preprocessingRunId;
+
     @Column(name = "raw_id")
     private Long rawId;
 
@@ -48,6 +51,8 @@ public class CleanedPrescription {
     public void setId(Long id) { this.id = id; }
     public Long getDatasetId() { return datasetId; }
     public void setDatasetId(Long datasetId) { this.datasetId = datasetId; }
+    public Long getPreprocessingRunId() { return preprocessingRunId; }
+    public void setPreprocessingRunId(Long preprocessingRunId) { this.preprocessingRunId = preprocessingRunId; }
     public Long getRawId() { return rawId; }
     public void setRawId(Long rawId) { this.rawId = rawId; }
     public Long getSubjectId() { return subjectId; }

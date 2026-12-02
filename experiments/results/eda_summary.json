@@ -130,5 +130,114 @@
   } ],
   "heatmapLabels" : [ "POTASSIUM CHLORIDE", "FUROSEMIDE", "SODIUM CHLORIDE 0.9% FLUSH", "HEPARIN SODIUM", "INSULIN - SLIDING SCALE", "MAGNESIUM SULFATE", "METOPROLOL TARTRATE", "ACETAMINOPHEN", "VANCOMYCIN", "CALCIUM GLUCONATE" ],
   "heatmapMatrix" : [ [ 85, 46, 67, 60, 55, 65, 22, 61, 30, 41 ], [ 46, 61, 50, 45, 42, 37, 21, 43, 22, 24 ], [ 67, 50, 98, 66, 65, 60, 32, 65, 36, 36 ], [ 60, 45, 66, 87, 51, 55, 27, 57, 27, 31 ], [ 55, 42, 65, 51, 75, 46, 22, 47, 32, 34 ], [ 65, 37, 60, 55, 46, 75, 22, 54, 24, 40 ], [ 22, 21, 32, 27, 22, 22, 33, 23, 14, 10 ], [ 61, 43, 65, 57, 47, 54, 23, 80, 27, 29 ], [ 30, 22, 36, 27, 32, 24, 14, 27, 38, 19 ], [ 41, 24, 36, 31, 34, 40, 10, 29, 19, 45 ] ],
-  "notes" : "Phương pháp giao dịch: ADMISSION | Loại bỏ dung môi BASE: true (2617 dòng) | Seed chia tập: 42 | Tổng giao dịch: 122"
+  "notes" : "Run=PR-1796232636803-455FC6 | Method=BOTH | ExcludeBaseFluids=true (2617 dòng) | Seed=42 | Transactions=1346 (TemporalSkippedMissingDate=0)",
+  "patientsInRawCohort" : 100,
+  "admissionsInRawCohort" : 129,
+  "duplicateRatePercent" : 7.62,
+  "rareDrugCount" : 203,
+  "rareDrugRatePercent" : 37.59,
+  "drugsPerPatientStats" : {
+    "count" : 94.0,
+    "min" : 5.0,
+    "median" : 31.5,
+    "mean" : 34.56,
+    "max" : 139.0,
+    "iqr" : 20.75
+  },
+  "drugsPerAdmissionStats" : {
+    "count" : 122.0,
+    "min" : 5.0,
+    "median" : 31.0,
+    "mean" : 31.84,
+    "max" : 132.0,
+    "iqr" : 16.75
+  },
+  "txLengthStats" : {
+    "count" : 122.0,
+    "min" : 5.0,
+    "median" : 31.0,
+    "mean" : 31.84,
+    "max" : 132.0,
+    "iqr" : 16.75
+  },
+  "drugTypeDist" : [ {
+    "name" : "MAIN",
+    "count" : 7709
+  }, {
+    "name" : "BASE",
+    "count" : 2617
+  }, {
+    "name" : "ADDITIVE",
+    "count" : 72
+  } ],
+  "routeDist" : [ {
+    "name" : "IV",
+    "count" : 5312
+  }, {
+    "name" : "PO",
+    "count" : 2545
+  }, {
+    "name" : "IV DRIP",
+    "count" : 828
+  }, {
+    "name" : "SC",
+    "count" : 470
+  }, {
+    "name" : "PO/NG",
+    "count" : 262
+  }, {
+    "name" : "IH",
+    "count" : 238
+  }, {
+    "name" : "PR",
+    "count" : 114
+  }, {
+    "name" : "TP",
+    "count" : 97
+  }, {
+    "name" : "NG",
+    "count" : 94
+  }, {
+    "name" : "IM",
+    "count" : 91
+  } ],
+  "drugByDiagnosisGroup" : [ {
+    "name" : "Nhóm ICD-9 khác",
+    "count" : 14879
+  }, {
+    "name" : "Hệ Tuần hoàn (390-459)",
+    "count" : 11491
+  }, {
+    "name" : "Nội tiết & Chuyển hóa (240-279)",
+    "count" : 7936
+  }, {
+    "name" : "Hệ Hô hấp (460-519)",
+    "count" : 5475
+  }, {
+    "name" : "Yếu tố bổ sung (V-codes)",
+    "count" : 5071
+  }, {
+    "name" : "Hệ Tiết niệu (580-629)",
+    "count" : 4249
+  }, {
+    "name" : "Hệ Tiêu hóa (520-579)",
+    "count" : 4049
+  }, {
+    "name" : "Chấn thương & Ngộ độc (800-999)",
+    "count" : 3124
+  }, {
+    "name" : "Nhiễm trùng & Ký sinh (001-139)",
+    "count" : 2789
+  }, {
+    "name" : "Nguyên nhân ngoại sinh (E-codes)",
+    "count" : 1559
+  } ],
+  "beforeAfterStats" : {
+    "rawRows" : 10398,
+    "validCleanedRows" : 6957,
+    "removedRows" : 3441,
+    "uniqueRawDrugs" : 571,
+    "uniqueStdDrugs" : 540,
+    "drugVariantReductionPercent" : 5.43
+  }
 }

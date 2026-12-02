@@ -1,160 +1,136 @@
-# BÁO CÁO ĐỒ ÁN HỌC PHẦN NHẬP MÔN KHAI PHÁ DỮ LIỆU VÀ MÁY HỌC
+# BÁO CÁO ĐỒ ÁN HỌC PHẦN: NHẬP MÔN KHAI PHÁ DỮ LIỆU VÀ MÁY HỌC
 
-**Đề tài:** Ứng dụng kỹ thuật khai phá luật kết hợp tích hợp vào hệ thống quản lý bệnh viện trên công nghệ Java để giải quyết bài toán kết hợp thuốc điều trị (*HospitalDrugMining*).
-
----
-
-## CHƯƠNG 1. TỔNG QUAN VÀ CƠ SỞ LÝ THUYẾT
-
-### 1.1. Lý do chọn đề tài
-Trong điều trị nội trú và hồi sức tích cực (ICU), mỗi bệnh nhân thường được kê nhiều loại thuốc phối hợp trong cùng một đợt nhập viện. Dữ liệu kê đơn tích lũy qua thời gian rất lớn, khiến việc nhận diện các tổ hợp thuốc thường xuất hiện cùng nhau bằng thống kê thủ công trở nên khó khăn. Kỹ thuật khai phá luật kết hợp cho phép phát hiện các quy luật đồng xuất hiện tiềm ẩn một cách có hệ thống và tích hợp kết quả thành công cụ tra cứu trực tiếp trên phần mềm bệnh viện.
-
-### 1.2. Mục tiêu nghiên cứu
-- Xây dựng pipeline khai phá dữ liệu hoàn chỉnh bằng Java: thu thập $\rightarrow$ EDA $\rightarrow$ tiền xử lý $\rightarrow$ tạo tập giao dịch $\rightarrow$ chia tập theo bệnh nhân (`SUBJECT_ID`) $\rightarrow$ Apriori & FP-Growth $\rightarrow$ đánh giá Validation/Test $\rightarrow$ triển khai web Spring Boot.
-- Cài đặt tường minh thuật toán **Apriori** và **FP-Growth** bằng Java, kiểm chứng tính tương đương bằng Unit Test.
-- Đánh giá khách quan bằng `Support`, `Confidence`, `Lift`, `Leverage`, `Conviction`, độ ổn định luật và bài toán khôi phục item bị che giấu (`Precision@K`, `Recall@K`, `HitRate@K`, `F1@K`, `Coverage`) đối chiếu với hai baseline.
-- Tích hợp mô hình được lựa chọn vào chức năng **Phân tích tổ hợp thuốc** kèm cảnh báo tham khảo từ dữ liệu tương tác bất lợi.
-
-### 1.3. Đối tượng và phạm vi nghiên cứu
-- **Đối tượng:** Dữ liệu kê đơn lịch sử từ tập dữ liệu công khai **MIMIC-III Clinical Database Demo v1.4** (PhysioNet).
-- **Phạm vi:** Hỗ trợ tra cứu thống kê các thuốc thường xuất hiện đồng thời. Hệ thống **không** tự động kê đơn, **không** gợi ý liều dùng, **không** thay thế quyết định chuyên môn của bác sĩ và **không** kết luận an toàn/hiệu quả lâm sàng chỉ từ luật kết hợp.
-
-### 1.4. Tổng quan khai phá dữ liệu, học máy và quy trình CRISP-DM
-Bài toán thuộc nhóm **học không giám sát (Unsupervised Learning)**. Dự án tuân thủ đầy đủ 6 giai đoạn của quy trình **CRISP-DM**: Business Understanding $\rightarrow$ Data Understanding $\rightarrow$ Data Preparation $\rightarrow$ Modeling $\rightarrow$ Evaluation $\rightarrow$ Deployment.
-
-### 1.5. Cơ sở lý thuyết khai phá luật kết hợp
-Cho tập giao dịch $D$ gồm $N$ giao dịch, tập item $I$:
-- **Support:** $\text{Support}(X \rightarrow Y) = \frac{\text{Count}(X \cup Y)}{N}$
-- **Confidence:** $\text{Confidence}(X \rightarrow Y) = \frac{\text{Support}(X \cup Y)}{\text{Support}(X)}$
-- **Lift:** $\text{Lift}(X \rightarrow Y) = \frac{\text{Confidence}(X \rightarrow Y)}{\text{Support}(Y)}$
-  - $\text{Lift} > 1$: đồng xuất hiện dương; $\text{Lift} = 1$: độc lập thống kê; $\text{Lift} < 1$: đồng xuất hiện ít hơn kỳ vọng độc lập.
-- **Leverage:** $\text{Leverage}(X \rightarrow Y) = \text{Support}(X \cup Y) - \text{Support}(X)\cdot\text{Support}(Y)$
-- **Conviction:** $\text{Conviction}(X \rightarrow Y) = \frac{1 - \text{Support}(Y)}{1 - \text{Confidence}(X \rightarrow Y)}$
-
-**Phân biệt luật kết hợp và quan hệ nhân quả:** Luật $X \rightarrow Y$ chỉ phản ánh tần suất xuất hiện đồng thời trong dữ liệu lịch sử, không chứng minh $X$ gây ra $Y$ hay $X$ cần được kê kèm $Y$ trong mọi ca lâm sàng.
-
-### 1.6. Thuật toán Apriori và FP-Growth
-- **Apriori** (Agrawal & Srikant, 1994): Sinh tập ứng viên $C_k$ từ $L_{k-1}$, tỉa theo tính chất đóng xuôi (mọi tập con $(k-1)$ phải phổ biến), quét tập giao dịch nhiều vòng.
-- **FP-Growth** (Han, Pei & Yin, 2000): Nén tập giao dịch vào cây `FP-Tree` cùng `HeaderTable`, khai phá đệ quy `Conditional Pattern Base` và `Conditional FP-Tree` không sinh ứng viên.
-
-### 1.7. Tổng quan nghiên cứu liên quan
-- Agrawal, Imielinski & Swami (1993) và Agrawal & Srikant (1994) đặt nền tảng Apriori.
-- Han, Pei & Yin (2000) đề xuất FP-Growth khắc phục nút thắt sinh ứng viên.
-- Johnson et al. (2016) công bố cơ sở dữ liệu ICU MIMIC-III.
-- Tatonetti et al. (2012) phát triển phương pháp phát hiện tín hiệu tương tác thuốc bất lợi (TWOSIDES), được dự án sử dụng làm nguồn tham chiếu cảnh báo cặp thuốc (không dùng để chứng minh hiệu quả điều trị và không quy gán thuật toán Apriori cho bài báo này).
+**Đề tài:** Ứng dụng kỹ thuật khai phá luật kết hợp tích hợp vào hệ thống quản lý bệnh viện trên công nghệ Java để giải quyết bài toán kết hợp thuốc điều trị.  
+**Repository:** `https://github.com/ln3076059-jpg/projed`  
+**Mã thực nghiệm chuẩn hóa mới nhất:** `EXP-20261203-003021` (ngày 2026-12-03)
 
 ---
 
-## CHƯƠNG 2. PHÂN TÍCH DỮ LIỆU, XÂY DỰNG VÀ ĐÁNH GIÁ MÔ HÌNH
+## CHƯƠNG 1. ĐẶT VẤN ĐỀ & PHÂN TÍCH NGHIỆP VỤ (CRISP-DM)
 
-### 2.1. Nguồn dữ liệu và mô tả tập dữ liệu thật
-Dự án sử dụng trực tiếp bộ dữ liệu chính thức **MIMIC-III Clinical Database Demo v1.4** tải từ PhysioNet (`https://physionet.org/content/mimiciii-demo/1.4/`):
-- `PRESCRIPTIONS.csv`: **10.398** dòng bản ghi kê đơn.
-- `PATIENTS.csv`: **100** bệnh nhân ICU ẩn danh.
-- `ADMISSIONS.csv`: **129** đợt nhập viện.
-- `DIAGNOSES_ICD.csv` (**1.761** bản ghi chẩn đoán) & `D_ICD_DIAGNOSES.csv` (**14.567** mã ICD-9).
+### 1.1. Bối cảnh và mục tiêu nghiên cứu
+Trong điều trị nội trú và hồi sức tích cực (ICU), mỗi đợt nhập viện thường sử dụng đồng thời nhiều hoạt chất thuốc (trung vị **31,0 thuốc/đợt** trong tập MIMIC-III Demo v1.4 sau lọc). Việc phát hiện các tổ hợp thuốc hay xuất hiện đồng thời bằng phương pháp thống kê thủ công gặp nhiều hạn chế khi quy mô đơn thuốc mở rộng. Hệ thống **HospitalDrugMining** được xây dựng trên nền tảng **Java 17 + Spring Boot 3.3.5 + MariaDB 10.4 (XAMPP) + SB Admin 2** nhằm:
+1. Thực hiện toàn bộ quy trình **CRISP-DM** cho bài toán **Khai phá luật kết hợp (Association Rule Mining)** trên dữ liệu thật **PhysioNet MIMIC-III Clinical Database Demo v1.4**.
+2. Tự cài đặt từ đầu hai thuật toán **Apriori** và **FP-Growth**, chia sẻ chung bộ sinh luật và tính toán các độ đo `Support`, `Confidence`, `Lift`, `Leverage`, `Conviction`.
+3. Đánh giá khách quan trên tập độc lập theo bệnh nhân (`TRAIN / VALIDATION / TEST = 70% / 15% / 15%`), đối chiếu với 5 mô hình cơ sở (`Popularity`, `Pairwise Co-occurrence`, `Jaccard`, `Conditional Probability`, `Cosine`).
+4. Tích hợp mô hình đã kiểm chứng vào quy trình lập đơn thuốc của bệnh viện kèm cảnh báo tương tác tham khảo từ `TWOSIDES (Tatonetti et al., 2012)`.
 
-**Hạn chế kích thước mẫu:** Bản Demo chỉ chứa 100 bệnh nhân hồi sức tích cực, do đó độ khái quát còn hạn chế; hệ thống đã thiết kế sẵn pipeline chuẩn hóa theo schema MIMIC-III v1.4 để mở rộng sang bản đầy đủ khi có quyền truy cập hợp lệ từ PhysioNet.
+### 1.2. Các câu hỏi nghiên cứu (Research Questions)
+- **RQ1 (Tính tương đương):** Apriori và FP-Growth tự cài đặt bằng Java có sinh ra cùng tập phổ biến và cùng tập luật kết hợp trên cùng dữ liệu, ngưỡng tham số và định nghĩa chỉ số hay không?
+- **RQ2 (Biểu diễn giao dịch & lọc dung môi):** Cách tạo giao dịch `ADMISSION` vs `TEMPORAL`, và tùy chọn `excludeBaseFluids`, ảnh hưởng thế nào đến quy mô luật và độ ổn định qua tập Validation/Test?
+- **RQ3 (Khả năng khôi phục thuốc vs Baselines):** Luật kết hợp và các công thức xếp hạng luật khôi phục thuốc bị che giấu tốt ra sao so với 5 baseline cơ sở?
+- **RQ4 (Hiệu năng & khả năng mở rộng):** Thời gian thực thi (đo qua 5 vòng lặp sau warm-up JVM) và tốc độ tăng theo tỷ lệ dữ liệu `25% -> 100%` giữa Apriori và FP-Growth khác biệt thế nào?
 
-### 2.2. Kết quả phân tích khám phá dữ liệu (EDA) & Tiền xử lý
-Thực thi trên module `DataPreprocessingService` và `DataAnalysisService` (`datasets/processed/preprocessing_summary.csv` & `experiments/results/eda_summary.json`):
-- **Tổng số dòng gốc:** `10.398`
-- **Tỷ lệ thiếu dữ liệu gốc:** `drug`: `0.0%`, `drug_name_generic`: `44.49%`, `startdate`: `0.0%`, `enddate`: `0.01%`, `route`: `0.0%`, `ndc`: `0.01%`.
-- **Tổng số dòng bị loại:** `3.441`, gồm:
-  - Dung môi pha truyền (`drug_type = BASE`): `2.617` dòng (loại bỏ nhằm tránh nhiễu các luật tầm thường với dung môi như `0.9% Sodium Chloride`).
-  - Bản ghi trùng lặp: `792` dòng.
-  - Khoảng ngày bất thường (`enddate < startdate`): `32` dòng.
-- **Số dòng hợp lệ sau làm sạch:** `6.957` dòng thuộc `94` bệnh nhân, `122` đợt nhập viện.
-- **Số thuốc chuẩn hóa duy nhất:** giảm từ `571` tên thuốc thô xuống `540` mã thuốc chuẩn hóa (`D0001`..`D0540`).
-- **Top thuốc phổ biến nhất:** `POTASSIUM CHLORIDE` (334), `FUROSEMIDE` (282), `SODIUM CHLORIDE 0.9% FLUSH` (193), `HEPARIN SODIUM` (175), `INSULIN - SLIDING SCALE` (170), `MAGNESIUM SULFATE` (149), `METOPROLOL TARTRATE` (124), `ACETAMINOPHEN` (118), `VANCOMYCIN` (101), `CALCIUM GLUCONATE` (100).
-- **Top nhóm chẩn đoán ICD-9:** `4019 - Hypertension NOS` (53), `42731 - Atrial fibrillation` (48), `5849 - Acute kidney failure NOS` (45), `4280 - CHF NOS` (39).
-
-### 2.3. Tạo tập giao dịch và chia dữ liệu
-- **Chia dữ liệu theo `SUBJECT_ID` (seed = `42`):** 70% `TRAIN`, 15% `VALIDATION`, 15% `TEST` — đảm bảo cùng một bệnh nhân không xuất hiện đồng thời ở nhiều tập.
-- **So sánh hai phương pháp tạo giao dịch:**
-  1. **Admission-based (`ADMISSION`):** Tạo **122** giao dịch (`90` trong TRAIN). Đa số đợt điều trị ICU có 11–35 thuốc (phổ biến 21–35 thuốc: 55 đợt).
-  2. **Temporal Window (`TEMPORAL`):** Tạo **1.224** giao dịch theo từng ngày có hiệu lực chồng lấn (`933` trong TRAIN).
-
-### 2.4. Kết quả thực nghiệm so sánh Apriori và FP-Growth (Dữ liệu thật)
-Cả hai thuật toán tự cài đặt đều tạo ra **chính xác cùng số tập phổ biến và số luật** tại mọi điểm tham số (trích từ `experiments/results/experiment_comparison.csv`, `MaxItemsetSize = 3`, `MinSupportCount = 3`, `MinLift = 1.2`, `ADMISSION`, `N_TRAIN = 90`):
-
-| MinSup | MinConf | Frequent Itemsets | Số luật | Apriori (ms) | FP-Growth (ms) | Apriori Mem (MB) | FP-Growth Mem (MB) | Val F1@5 | Val Retention |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 0.25 | 0.60 | 195 | 114 | 20 | 14 | 3.00 | ~0.00 | 0.2090 | 79.82% |
-| 0.25 | 0.70 | 195 | 88 | 16 | 7 | 3.50 | 1.50 | 0.1734 | 86.36% |
-| **0.20** | **0.60** | **465** | **376** | **41** | **12** | **7.50** | **3.50** | **0.2392** | **70.74%** |
-| 0.20 | 0.70 | 465 | 256 | 36 | 14 | 7.50 | 3.00 | 0.1997 | 73.83% |
-| 0.15 | 0.60 | 1.075 | 1.172 | 112 | 19 | 20.00 | 8.00 | 0.2056 | 44.88% |
-| 0.15 | 0.70 | 1.075 | 821 | 80 | 18 | 20.00 | 8.00 | 0.2320 | 43.36% |
-| 0.12 | 0.60 | 2.290 | 3.071 | 240 | 49 | 48.00 | 19.00 | 0.1804 | 30.09% |
-| 0.12 | 0.70 | 2.351* (itemset 2.290) | 2.351 | 218 | 47 | 47.50 | 19.00 | 0.2072 | 26.97% |
-
-*Ghi chú: Trên `TEMPORAL` (`N_TRAIN = 933`, `MinSupport = 0.15`, `MinConfidence = 0.60`, `MinLift = 1.2`), FP-Growth chạy trong **16 ms**, thu được **142** tập phổ biến, **100** luật, độ ổn định trên Validation đạt **83.00%** và `Val F1@5 = 0.2429`.*
-
-### 2.5. Đánh giá trên Validation, Test và đối chiếu Baseline
-Trên cấu hình tốt nhất của phương pháp `ADMISSION` (`MinSupport = 0.20`, `MinConfidence = 0.60`, `MinLift = 1.2`, `376` luật):
-
-| Tập đánh giá | K | Precision@K | Recall@K | HitRate@K | F1@K | Coverage | Rule Retention | Baseline Pop P@K | Baseline Co-oc P@K |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| VALIDATION | 3 | 0.3750 | 0.1372 | 0.6875 | 0.2009 | 1.0000 | 70.74% | 0.3333 | 0.3542 |
-| VALIDATION | 5 | 0.3125 | 0.1937 | 0.8125 | 0.2392 | 1.0000 | 70.74% | 0.3000 | 0.3125 |
-| VALIDATION | 10 | 0.1875 | 0.2307 | 0.8750 | 0.2069 | 1.0000 | 70.74% | 0.2438 | 0.2500 |
-| **TEST** | 3 | 0.3750 | 0.1375 | 0.8125 | 0.2012 | 1.0000 | 60.90% | 0.4583 | 0.4583 |
-| **TEST** | 5 | 0.3375 | 0.2029 | **1.0000** | **0.2534** | 1.0000 | 60.90% | 0.3750 | 0.4000 |
-| **TEST** | 10 | 0.2375 | 0.2786 | **1.0000** | **0.2564** | 1.0000 | 60.90% | 0.2625 | 0.2688 |
-
-**Phân tích trung thực:** Trên tập Validation, mô hình luật kết hợp vượt Baseline Popularity ở `K = 3` (`0.3750` vs `0.3333`) và `K = 5` (`0.3125` vs `0.3000`). Trên tập Test (16 giao dịch), Baseline Popularity/Co-occurrence có `Precision@K` cao hơn do nhóm thuốc phổ thông ICU (`Potassium Chloride`, `Furosemide`) xuất hiện ở đa số ca bệnh, trong khi luật kết hợp đạt `HitRate@5 = 100%`, `Coverage = 100%` và tập trung vào các cặp thuốc có độ nâng cao (`Lift` từ `1.2` đến `2.75`, ví dụ `IPRATROPIUM BROMIDE NEB` $\leftrightarrow$ `ALBUTEROL 0.083% NEB SOLN` với `Confidence = 95–100%`, `Lift = 2.55–2.65`).
-
-### 2.6. Lựa chọn mô hình
-- **Apriori** và **FP-Growth** cho chất lượng tập luật và chỉ số khôi phục item **hoàn toàn tương đương**.
-- Khi giảm `MinSupport` xuống `0.15` và `0.12`, **FP-Growth nhanh hơn 3.4–5.9 lần** (12 ms vs 41 ms ở `0.20`; 19 ms vs 112 ms ở `0.15`; 49 ms vs 240 ms ở `0.12`) và tiêu tốn bộ nhớ ít hơn ~2.5 lần.
-- Phiên bản mô hình `v1.0-APRIORI-MIMIC3-DEMO` (cấu hình `MinSupport=0.20, MinConfidence=0.60, MinLift=1.2`, tương đương tập luật của `FP-Growth` cùng tham số) được kích hoạt phục vụ tra cứu tổ hợp thuốc.
+### 1.3. Phạm vi, giới hạn lâm sàng và đạo đức dữ liệu
+- Hệ thống là sản phẩm nghiên cứu học thuật; **không tự động kê đơn**, **không gợi ý liều lượng**, và **không thay thế bác sĩ**.
+- Mối liên hệ đồng xuất hiện thống kê ($X \Rightarrow Y$) **không chứng minh hiệu quả điều trị hoặc độ an toàn lâm sàng**. Việc không hiển thị tín hiệu bất lợi không có nghĩa là tổ hợp thuốc an toàn.
+- Chỉ sử dụng dữ liệu công khai hợp lệ **MIMIC-III Demo v1.4** (giấy phép **ODbL v1.0**), không đưa dữ liệu y tế hạn chế quyền truy cập hoặc thông tin xác thực lên GitHub.
 
 ---
 
-## CHƯƠNG 3. XÂY DỰNG HỆ THỐNG VÀ TÍCH HỢP MÔ HÌNH
+## CHƯƠNG 2. DỮ LIỆU, PHƯƠNG PHÁP & KIẾN TRÚC HỆ THỐNG
 
-### 3.1. Kiến trúc phần mềm & Cơ sở dữ liệu
-- **Backend:** Java 17, Spring Boot 3.3.5, Spring MVC, Spring Data JPA (Hibernate), Spring Security (BCrypt, phân quyền `ROLE_ADMIN` & `ROLE_DOCTOR`, CSRF), Apache Commons CSV.
-- **Database:** XAMPP MariaDB 10.4 (`hospital_drug_mining`, UTF8MB4) gồm **26 bảng** tách biệt rõ nhóm nghiệp vụ minh họa (9 bảng) và nhóm khai phá dữ liệu DMML (17 bảng).
-- **Frontend:** HTML5, CSS3, Bootstrap 5, Bootstrap Icons, Thymeleaf, Chart.js với 17 mục điều hướng đầy đủ.
-- **Tài liệu sơ đồ:** Xem chi tiết 13 sơ đồ Mermaid trong `docs/diagrams/system_diagrams.md`.
+### 2.1. Kiểm chứng nguồn dữ liệu thật (`datasets/dataset_manifest.json`)
+Toàn bộ thực nghiệm được chạy trên bộ dữ liệu chính thức `MIMIC-III Clinical Database Demo v1.4` (`https://physionet.org/content/mimiciii-demo/1.4/`):
+- `PATIENTS.csv` (8.605 bytes, **100 bệnh nhân** giải danh, SHA-256: `f65803...`).
+- `ADMISSIONS.csv` (26.823 bytes, **129 đợt nhập viện**, SHA-256: `487e0b...`).
+- `PRESCRIPTIONS.csv` (1.667.845 bytes, **10.398 dòng kê đơn gốc**, SHA-256: `053a01...`), ghi nhận trên **94 bệnh nhân** và **122 đợt nhập viện** có đơn thuốc (6 bệnh nhân / 7 đợt không phát sinh dòng kê đơn).
+- `DIAGNOSES_ICD.csv` (48.997 bytes, **1.761 bản ghi chẩn đoán ICD-9**) và `D_ICD_DIAGNOSES.csv` (1.313.178 bytes, **14.567 mã từ điển**).
 
-### 3.2. Kiểm thử hệ thống
-- `AssociationMiningAlgorithmTest`: 3/3 test case (tính toán thủ công, đối chiếu tương đương Apriori vs FP-Growth, biên ngưỡng support, item trùng, tập rỗng, sinh/tỉa ứng viên) — **PASS**.
-- `HospitalDrugMiningIntegrationTest`: Kiểm thử tích hợp toàn bộ Spring Boot Context, phân quyền `ADMIN`/`DOCTOR`, pipeline nhập CSV $\rightarrow$ tiền xử lý $\rightarrow$ Apriori/FP-Growth $\rightarrow$ Evaluation $\rightarrow$ kích hoạt mô hình $\rightarrow$ API `/api/recommendations` — **PASS**.
+### 2.2. Phân tích khám phá dữ liệu (EDA thực tế từ `eda_summary.json`)
+- **Chất lượng dữ liệu thô (10.398 dòng):** `drug` thiếu `0,00%`, `drug_name_generic` thiếu `44,49%`, `startdate` thiếu `0,00%`, `enddate` thiếu `0,01%`, `ndc` thiếu `0,01%`.
+- **Phân bố theo `DRUG_TYPE`:** `MAIN` (**7.709** dòng), `BASE` (**2.617** dòng dung môi pha truyền), `ADDITIVE` (**72** dòng).
+- **Phân bố theo đường dùng (`ROUTE`) dẫn đầu:** `IV` (5.312), `PO` (2.545), `IV DRIP` (828), `SC` (470), `PO/NG` (262).
+- **Trước & sau làm sạch/chuẩn hóa (`DataPreprocessingService` v2.0):**
+  - Tổng dòng hợp lệ: **6.957 dòng**; loại bỏ **3.441 dòng** (gồm **2.617** dung môi `BASE`, **792** bản ghi trùng lặp — tỷ lệ trùng `7,62%`, và **32** bản ghi lỗi ngày `enddate < startdate`).
+  - Biến thể tên thuốc thô giảm từ **571** xuống **540 thuốc chuẩn hóa** (giảm `5,43%`), trong đó **203 thuốc hiếm** ($\le 2$ lần xuất hiện, chiếm `37,59%`).
+  - Số thuốc duy nhất theo bệnh nhân (94 BN): `Min=5`, `Median=31,5`, `Mean=34,56`, `Max=139`, `IQR=20,75`.
+  - Số thuốc duy nhất theo đợt nhập viện (122 đợt): `Min=5`, `Median=31,0`, `Mean=31,84`, `Max=132`, `IQR=16,75`.
+  - Top chẩn đoán ICD-9 đi kèm kê đơn tập trung cao ở nhóm bệnh lý `Hệ Tuần hoàn (390-459)` (**11.491** lượt liên kết), `Nội tiết & Chuyển hóa (240-279)` (**7.936**), `Hệ Hô hấp (460-519)` (**5.475**), dẫn đầu là `4019 - Hypertension NOS` (53 lượt) và `42731 - Atrial fibrillation` (48 lượt).
 
----
-
-## KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
-
-- **Kết quả đạt được:** Hoàn thành trọn vẹn hệ thống Java Spring Boot + MariaDB tích hợp pipeline khai phá luật kết hợp thuốc thực tế từ dữ liệu MIMIC-III Demo v1.4.
-- **Hạn chế:** Quy mô bản Demo nhỏ (100 bệnh nhân) nên một số luật có tần suất xuất hiện ít trên tập kiểm thử bị gắn nhãn `INSUFFICIENT_EVIDENCE`; chưa tích hợp toàn bộ tệp nén TWOSIDES kích thước lớn.
-- **Hướng phát triển:** Xin cấp quyền PhysioNet CITI để chạy pipeline trên MIMIC-III v1.4 bản đầy đủ (~46.000+ bệnh nhân), phân tầng khai phá theo nhóm mã bệnh ICD-9 và mở rộng danh mục đối chiếu tương tác thuốc.
-
----
-
-## TÀI LIỆU THAM KHẢO (IEEE)
-
-1. R. Agrawal, T. Imielinski, and A. Swami, "Mining association rules between sets of items in large databases," in *Proc. ACM SIGMOD Int. Conf. Management of Data*, 1993, pp. 207–216.
-2. R. Agrawal and R. Srikant, "Fast algorithms for mining association rules in large databases," in *Proc. 20th Int. Conf. Very Large Data Bases (VLDB)*, 1994, pp. 487–499.
-3. J. Han, J. Pei, and Y. Yin, "Mining frequent patterns without candidate generation," in *Proc. ACM SIGMOD Int. Conf. Management of Data*, 2000, pp. 1–12.
-4. A. E. W. Johnson et al., "MIMIC-III, a freely accessible critical care database," *Scientific Data*, vol. 3, art. no. 160035, 2016.
-5. N. P. Tatonetti, P. P. Ye, R. Daneshjou, and R. B. Altman, "Data-driven prediction of drug effects and interactions," *Science Translational Medicine*, vol. 4, no. 125, p. 125ra31, 2012.
-6. P. Chapman et al., *CRISP-DM 1.0: Step-by-step data mining guide*, SPSS Inc., 2000.
-7. P. Fournier-Viger et al., "The SPMF open-source data mining library version 2," in *ECML PKDD*, Springer, 2016, pp. 36–40.
+### 2.3. Chuẩn hóa tên thuốc, phiên bản hóa & chống rò rỉ dữ liệu
+1. **Sửa lỗi chuẩn hóa tên thuốc (AUD-01):** Sửa biểu thức xóa nhãn `NF` bằng ranh giới từ `(?i)(?<![A-Z0-9])\*?NF\*?(?![A-Z0-9])` để bảo toàn tuyệt đối các tên thuốc chứa `"NF"` hợp lệ như `INFLUENZA`, `INTERFERON`, `SULFANILAMIDE`.
+2. **Phiên bản hóa bất biến (`migration_v2_versioning.sql`):** Tạo bảng `dataset_versions`, `preprocessing_configs`, `preprocessing_runs`, `split_manifests`, `versioned_drug_mappings`, `experiment_runs`. Không ghi đè dữ liệu của mô hình đã phê duyệt.
+3. **Chia tập theo `subject_id` (Zero Leakage):** 94 bệnh nhân có đơn thuốc được chia cố định với `seed=42` theo tỷ lệ `70% / 15% / 15%` -> `TRAIN` (90 đợt `ADMISSION`, 933 cửa sổ ngày `TEMPORAL`), `VALIDATION` (16 đợt `ADMISSION`, 140 cửa sổ `TEMPORAL`), `TEST` (16 đợt `ADMISSION`, 151 cửa sổ `TEMPORAL`, 14 bệnh nhân). `SplitManifest` khẳng định giao tập bệnh nhân giữa các tập luôn rỗng.
+4. **Cổng kiểm soát vòng đời mô hình (`ModelVersionService`):** Chặn đóng gói từ `ALL/VALIDATION/TEST`, bắt buộc có đủ kết quả đánh giá `VALIDATION` và `TEST` trước khi `APPROVE`/`ACTIVE`, hỗ trợ `rollback`, và sửa dứt điểm lỗi rò rỉ `computeMedianLift` (không fallback về Train Lift) cũng như tách riêng `validation_evidence_status` và `test_evidence_status`.
 
 ---
 
-## PHỤ LỤC: MẪU PHÂN CÔNG NHIỆM VỤ THÀNH VIÊN THEO CRISP-DM
+## CHƯƠNG 3. KẾT QUẢ THỰC NGHIỆM KHOA HỌC & TÍCH HỢP HỆ THỐNG
 
-*(Nhóm điều chỉnh họ tên & minh chứng Git commit theo số lượng thành viên thực tế khi nộp báo cáo)*
+Toàn bộ kết quả dưới đây trích xuất trực tiếp từ thực nghiệm **`EXP-20261203-003021`** chạy trên Java 17 + MariaDB với lưới tham số đầy đủ (`experiments/configs/experiment_grid.json`: 320 điểm thực nghiệm, 2 vòng warm-up + 5 vòng đo chuẩn cho mỗi điểm).
 
-| Giai đoạn CRISP-DM | Nhiệm vụ cốt lõi | Minh chứng sản phẩm & Git |
-|---|---|---|
-| 1. Business Understanding | Khảo sát bài toán kê đơn, định nghĩa mục tiêu, phạm vi lâm sàng | `docs/requirements/problem_and_crisp_dm.md` |
-| 2. Data Understanding | Thu thập MIMIC-III Demo, thiết kế Data Dictionary & module EDA | `DataAnalysisService.java`, `eda_summary.json` |
-| 3. Data Preparation | Cài đặt làm sạch, chuẩn hóa tên thuốc, tạo giao dịch Admission/Temporal, chia 70/15/15 theo `SUBJECT_ID` | `DataPreprocessingService.java`, `preprocessing_summary.csv` |
-| 4. Modeling | Tự cài đặt Java Apriori & FP-Growth + module sinh luật chung | `AprioriAlgorithm.java`, `FPGrowthAlgorithm.java`, `AssociationRuleGenerator.java` |
-| 5. Evaluation | Viết Unit Test kiểm chứng, thực nghiệm lưới tham số, đánh giá Masked-Item & Baselines | `AssociationMiningAlgorithmTest.java`, `ModelEvaluationService.java`, `experiment_comparison.csv` |
-| 6. Deployment & Report | Thiết kế DB MariaDB 26 bảng, REST API, giao diện Bootstrap 5/Thymeleaf, tích hợp tra cứu & báo cáo | `database/schema.sql`, `WebMiningController.java`, `BAO_CAO_DO_AN.md` |
+### 3.1. Trả lời RQ1 — Tính tương đương Apriori vs FP-Growth
+- Trên **25 bài kiểm thử ngẫu nhiên** đối chứng với thuật toán vét cạn (`BruteForceAndStatisticalRigorTest`) và trên toàn bộ **320 cấu hình thực nghiệm** của MIMIC-III Demo (`EXP-20261203-003021`), số lượng vi phạm tương đương là **0** (`equivalenceViolations = 0`).
+- Cùng tập giao dịch và bộ tham số, `Apriori` và `FP-Growth` tạo ra **100% tập phổ biến và tập luật giống hệt nhau**.
+
+### 3.2. Trả lời RQ2 — So sánh `ADMISSION` vs `TEMPORAL` và Ablation `excludeBaseFluids`
+1. **Ảnh hưởng lọc dung môi nền (`excludeBaseFluids` trên `ADMISSION` tại `minSup=0.10, minConf=0.50, minLift=1.2`):**
+   - Giữ `BASE` (`excludeBaseFluids=false`): 8.531 itemsets -> **16.167 luật**.
+   - Lọc bỏ `BASE` (`excludeBaseFluids=true`): 4.036 itemsets -> **7.184 luật** (giảm **55,6%** luật nhiễu gắn với dung môi truyền dịch thông thường).
+2. **So sánh `ADMISSION` vs `TEMPORAL` (tại `minConf=0.50, minLift=1.2`):**
+
+| Phương pháp | MinSup | Số GD Train | Itemsets | Số luật | Val F1@5 | Val NDCG@5 | Strict Retention | Relaxed Retention |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ADMISSION` | 0.05 | 90 | 17.445 | 30.829 | 0.2432 | 0.2955 | 3,70% | 12,27% |
+| `ADMISSION` | 0.10 | 90 | 4.036 | 7.184 | 0.1869 | 0.2748 | 12,95% | 26,98% |
+| `ADMISSION` | 0.15 | 90 | 1.075 | 1.573 | 0.1786 | 0.2716 | 30,13% | 46,79% |
+| `ADMISSION` | 0.20 | 90 | 465 | 521 | 0.2554 | 0.3615 | 51,63% | 69,48% |
+| `TEMPORAL` | 0.05 | 933 | 2.575 | 3.874 | 0.2038 | 0.2471 | 29,30% | 34,90% |
+| `TEMPORAL` | 0.08 | 933 | 748 | 814 | 0.2475 | 0.2968 | 54,05% | 61,18% |
+| `TEMPORAL` | 0.10 | 933 | 414 | 457 | **0.2781** | **0.3395** | 62,80% | 70,68% |
+| `TEMPORAL` | **0.15** | 933 | 142 | 132 | **0.2563** | 0.3281 | **75,00%** | **85,61%** |
+| `TEMPORAL` | 0.20 | 933 | 61 | 31 | 0.1707 | 0.2471 | 70,97% | 80,65% |
+
+- **Kiểm chứng chéo 5-Fold Group CV theo `subject_id` (`minSup=0.10, minConf=0.50`):**
+  - `ADMISSION`: `F1@5` dao động `0.1344–0.2385` (trung bình ~`0.1710`), `RelaxedRetention` `30,08%–66,86%`.
+  - `TEMPORAL`: `F1@5` dao động `0.1812–0.2339` (trung bình ~`0.2024`), `RelaxedRetention` **`73,04%–89,82%`**.
+  - **Kết luận RQ2:** `TEMPORAL` hạn chế bùng nổ tổ hợp giả trong các ca ICU dài ngày và mang lại **độ ổn định luật vượt trội** trên dữ liệu mới so với `ADMISSION`.
+
+### 3.3. Lựa chọn mô hình & Trả lời RQ3 — Đánh giá trên tập TEST, 5 Baselines và Phân tích trung thực
+- Bộ chọn đa tiêu chí `ModelSelectionService` trên Validation đã chọn **`v2.0-FP_GROWTH-TEMPORAL-DEMO`** (`runCode = FP_-20261203003654382-3E18`, `minSup=0.15, minConf=0.50, minLift=1.20`, **132 luật**, `QueryCov=97,86%`, `StrictRetention=75,00%`, `RelaxedRetention=85,61%`, `Val F1@5=0.2563`, `Time=14ms`).
+- **Kết quả đánh giá 1 lần cuối trên tập TEST (`151` giao dịch TEMPORAL / `14` bệnh nhân):**
+  - Độ ổn định luật trên TEST: `StrictRetention = 44,70%`, `RelaxedRetention = 50,00%`, `InsufficientEvidenceRate = 36,36%`, `Median Lift (TEST) = 1.4869` (Validation: `1.3427`).
+  - Đối chiếu 5 Baselines trên TEST (`baseline_comparison.csv`, che giấu 30% thuốc):
+
+| Giá trị K | Mô hình | Precision@K | Recall@K | HitRate@K | F1@K | MRR | NDCG@K |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 3 | `ARM (LIFT_X_CONF)` | 0.2163 | 0.1170 | 0.5298 | 0.1518 | 0.4029 | 0.2372 |
+| 3 | `Popularity` | 0.2340 | 0.1384 | 0.5364 | 0.1740 | 0.4007 | 0.2523 |
+| 3 | `ConditionalProbability` | 0.2539 | 0.1469 | 0.5828 | 0.1861 | 0.4426 | 0.2773 |
+| 3 | `Cosine` | 0.2494 | 0.1439 | 0.5695 | 0.1825 | 0.4547 | 0.2802 |
+| 5 | `ARM (LIFT_X_CONF)` | 0.1523 | 0.1336 | 0.5695 | **0.1423** | 0.4121 | 0.1937 |
+| 5 | `Popularity` | 0.2172 | 0.2011 | 0.7285 | 0.2089 | 0.4454 | 0.2498 |
+| 5 | `PairwiseCooccurrence` | 0.2199 | 0.2037 | 0.7219 | 0.2115 | 0.4547 | 0.2567 |
+| 5 | `Jaccard` | 0.2159 | 0.2022 | 0.7285 | 0.2088 | 0.4806 | 0.2588 |
+| 5 | **`Cosine`** | **0.2265** | **0.2081** | **0.7417** | **0.2169** | **0.4948** | **0.2694** |
+| 10 | `ARM (LIFT_X_CONF)` | 0.0854 | 0.1465 | 0.5828 | 0.1079 | 0.4143 | 0.1789 |
+| 10 | `Cosine` | 0.1722 | 0.3116 | 0.8609 | 0.2218 | 0.5107 | 0.2976 |
+
+- **Khoảng tin cậy Bootstrap 95% (200 lần lấy mẫu lại theo 14 bệnh nhân TEST, `bootstrap_ci.json`):**
+  - `ARM F1@5`: trung bình `0.1690` (`95% CI: [0.1216, 0.2227]`).
+  - `Delta Precision@5 (ARM - Popularity)`: `-0.0592` (`95% CI: [-0.0886, -0.0346]`).
+  - `Delta Precision@5 (ARM - Cooccurrence)`: `-0.0659` (`95% CI: [-0.0935, -0.0362]`).
+- **Độ nhạy tỷ lệ che giấu & Chiến lược xếp hạng trên Validation (`ranking_ablation.csv`, `hide_ratio_sensitivity.csv`):**
+  - Khi thay đổi công thức xếp hạng từ `LIFT_X_CONF` (`F1@5 = 0.2563, MRR = 0.5811`) sang **`CONFIDENCE`** (`F1@5 = 0.2641, P@5 = 0.2814, MRR = 0.6470, NDCG@5 = 0.3556`), chất lượng xếp hạng tăng rõ rệt. Luật có vế phải tổng quát (`ALL_CONSEQUENTS`) đạt độ phủ gợi ý tốt hơn lọc đơn (`SINGLE_CONSEQUENT`: `0.2490` F1@5).
+  - Trên bài toán `HIDE_1` (ẩn 1 thuốc tại K=3), ARM (`0.1000`) vượt `Popularity` (`0.0833`) và tiệm cận `Co-occurrence` (`0.1024`), nhưng khi tăng `K=5, 10` hoặc trên tập TEST nhỏ, ngưỡng `minSupport = 0.15` chỉ giữ **132 luật** (`itemCoverage = 2,85%`) khiến các vị trí xếp hạng thấp bị trống, trong khi các baseline toàn cục luôn điền đủ K ứng viên.
+- **Giải thích khoa học trung thực cho RQ3:** Trên tập Demo 100 bệnh nhân, mô hình ARM tinh gọn (`minSup=0.15`) mạnh về **tính giải thích tường minh theo điều kiện đa tiền đề** ($X \Rightarrow Y$ có `Lift > 1.48`) và độ ổn định luật (`85,61%` Val / `50,00%` Test), nhưng **không vượt qua** các baseline tương đồng cặp toàn cục (`Cosine`, `Co-occurrence`) về chỉ số khôi phục Top-K trên TEST do độ bao phủ danh mục hạn chế khi đặt `minSupport` cao để ưu tiên độ tin cậy luật.
+
+### 3.4. Trả lời RQ4 — Hiệu năng thực thi và Khả năng mở rộng (`experiment_comparison.csv`, `scalability_results.csv`)
+- **So sánh trung vị thời gian (5 vòng lặp sau warm-up):**
+  - `ADMISSION` (`90 tx`, `minSup=0.05`, 30.829 luật): `Apriori = 3.151,024 ms` (`IQR 142,41 ms`) vs `FP-Growth = 531,856 ms` (`IQR 28,55 ms`, nhanh hơn **5,92 lần**).
+  - `TEMPORAL` (`933 tx`, `minSup=0.05`, 3.874 luật): `Apriori = 1.084,952 ms` (`IQR 114,51 ms`) vs `FP-Growth = 73,573 ms` (`IQR 5,65 ms`, nhanh hơn **14,75 lần**).
+- **Khả năng mở rộng theo tỷ lệ bệnh nhân TRAIN `TEMPORAL` (`minSup=0.08`):**
+
+| Tỷ lệ | Bệnh nhân | Giao dịch | Apriori Median (ms) | FP-Growth Median (ms) | Luật |
+|---:|---:|---:|---:|---:|---:|
+| 25% | 17 | 144 | 22,311 | 10,500 | 2.075 |
+| 50% | 33 | 415 | 78,913 | 15,078 | 2.430 |
+| 75% | 50 | 805 | 139,275 | 14,060 | 786 |
+| 100% | 66 | 933 | 161,299 | **29,802** | 814 |
+
+`FP-Growth` tăng trưởng thời gian rất phẳng và nhanh hơn Apriori **5,41 lần** ở mốc 100% dữ liệu.
+
+### 3.5. Tích hợp hệ thống quản lý bệnh viện & Kiểm thử tự động
+- Màn hình lập đơn thuốc (`/prescriptions/new`) tích hợp khung phân tích tổ hợp thuốc AJAX/Fetch thời gian thực gọi `POST /api/recommendations` (bảo vệ bằng CSRF + phân quyền `ROLE_DOCTOR` chỉ tra cứu mô hình `ACTIVE`), cảnh báo ngay thuốc chưa có trong từ điển (`unmappedDrugs`), hiển thị bảng luật đồng xuất hiện và tín hiệu bất lợi tham khảo `TWOSIDES` kèm mã nguồn (`source_id`, `signal_type`, `mapping_confidence`).
+- Toàn bộ hệ thống kiểm thử mở rộng **9/9 test PASS** trên `mvn test`, gồm kiểm chứng brute-force oracle 25 vòng ngẫu nhiên, chống rò rỉ dữ liệu bệnh nhân, kiểm tra cổng vòng đời & rollback mô hình, và kiểm thử bảo mật CSRF/RBAC.

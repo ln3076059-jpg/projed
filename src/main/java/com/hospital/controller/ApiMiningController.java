@@ -230,12 +230,27 @@ public class ApiMiningController {
         return resp;
     }
 
+    @PostMapping("/models/{id}/approve")
+    public ModelVersion approveModel(
+            @PathVariable Long id,
+            @RequestParam(required = false) String rationale,
+            Authentication auth) {
+        return modelVersionService.approveModel(id, rationale, auth != null ? auth.getName() : "admin");
+    }
+
     @PostMapping("/models/{id}/activate")
     public ModelVersion activateModel(
             @PathVariable Long id,
             @RequestParam(required = false) String rationale,
             Authentication auth) {
         return modelVersionService.activateModel(id, rationale, auth != null ? auth.getName() : "admin");
+    }
+
+    @PostMapping("/models/rollback")
+    public ModelVersion rollbackModel(
+            @RequestParam(required = false) String rationale,
+            Authentication auth) {
+        return modelVersionService.rollbackToPrevious(rationale, auth != null ? auth.getName() : "admin");
     }
 
     @GetMapping("/models/active")
@@ -249,6 +264,8 @@ public class ApiMiningController {
     public RecommendationResponseDto recommend(
             @Valid @RequestBody RecommendationRequestDto request,
             Authentication auth) {
-        return recommendationService.recommend(request, auth != null ? auth.getName() : null);
+        boolean isAdmin = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        return recommendationService.recommend(request, auth != null ? auth.getName() : null, isAdmin);
     }
 }

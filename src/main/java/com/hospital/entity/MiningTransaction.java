@@ -16,6 +16,12 @@ public class MiningTransaction {
     @Column(name = "dataset_id", nullable = false)
     private Long datasetId;
 
+    @Column(name = "preprocessing_run_id")
+    private Long preprocessingRunId;
+
+    @Column(name = "split_manifest_id")
+    private Long splitManifestId;
+
     @Column(name = "transaction_code", nullable = false, length = 80)
     private String transactionCode;
 
@@ -45,6 +51,10 @@ public class MiningTransaction {
     public void setId(Long id) { this.id = id; }
     public Long getDatasetId() { return datasetId; }
     public void setDatasetId(Long datasetId) { this.datasetId = datasetId; }
+    public Long getPreprocessingRunId() { return preprocessingRunId; }
+    public void setPreprocessingRunId(Long preprocessingRunId) { this.preprocessingRunId = preprocessingRunId; }
+    public Long getSplitManifestId() { return splitManifestId; }
+    public void setSplitManifestId(Long splitManifestId) { this.splitManifestId = splitManifestId; }
     public String getTransactionCode() { return transactionCode; }
     public void setTransactionCode(String transactionCode) { this.transactionCode = transactionCode; }
     public Long getSubjectId() { return subjectId; }

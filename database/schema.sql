@@ -16,12 +16,18 @@ DROP TABLE IF EXISTS `association_rule_items`;
 DROP TABLE IF EXISTS `association_rules`;
 DROP TABLE IF EXISTS `frequent_itemset_items`;
 DROP TABLE IF EXISTS `frequent_itemsets`;
+DROP TABLE IF EXISTS `experiment_runs`;
 DROP TABLE IF EXISTS `mining_runs`;
 DROP TABLE IF EXISTS `mining_transaction_items`;
 DROP TABLE IF EXISTS `mining_transactions`;
 DROP TABLE IF EXISTS `data_quality_reports`;
+DROP TABLE IF EXISTS `versioned_drug_mappings`;
 DROP TABLE IF EXISTS `drug_mappings`;
 DROP TABLE IF EXISTS `cleaned_prescriptions`;
+DROP TABLE IF EXISTS `split_manifests`;
+DROP TABLE IF EXISTS `preprocessing_runs`;
+DROP TABLE IF EXISTS `preprocessing_configs`;
+DROP TABLE IF EXISTS `dataset_versions`;
 DROP TABLE IF EXISTS `raw_prescriptions`;
 DROP TABLE IF EXISTS `datasets`;
 DROP TABLE IF EXISTS `prescription_details`;
@@ -198,9 +204,90 @@ CREATE TABLE `raw_prescriptions` (
   CONSTRAINT `fk_raw_dataset` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 
+CREATE TABLE `dataset_versions` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `dataset_id` BIGINT NOT NULL,
+  `version_tag` VARCHAR(64) NOT NULL,
+  `sha256_checksum` VARCHAR(128) DEFAULT NULL,
+  `file_size_bytes` BIGINT NOT NULL DEFAULT 0,
+  `row_count` BIGINT NOT NULL DEFAULT 0,
+  `patient_count` BIGINT NOT NULL DEFAULT 0,
+  `admission_count` BIGINT NOT NULL DEFAULT 0,
+  `manifest_json` TEXT DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_dv_dataset_tag` (`dataset_id`, `version_tag`),
+  CONSTRAINT `fk_dv_dataset` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
+CREATE TABLE `preprocessing_configs` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `config_code` VARCHAR(64) NOT NULL,
+  `exclude_base_fluids` TINYINT(1) NOT NULL DEFAULT 1,
+  `temporal_window_days` INT NOT NULL DEFAULT 1,
+  `temporal_max_span_days` INT NOT NULL DEFAULT 30,
+  `deduplicate_same_day` TINYINT(1) NOT NULL DEFAULT 1,
+  `normalization_rules_version` VARCHAR(32) NOT NULL DEFAULT 'v2.0',
+  `train_ratio` DOUBLE NOT NULL DEFAULT 0.70,
+  `val_ratio` DOUBLE NOT NULL DEFAULT 0.15,
+  `test_ratio` DOUBLE NOT NULL DEFAULT 0.15,
+  `random_seed` BIGINT NOT NULL DEFAULT 42,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_pc_code` (`config_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
+CREATE TABLE `preprocessing_runs` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `run_code` VARCHAR(64) NOT NULL,
+  `dataset_id` BIGINT NOT NULL,
+  `dataset_version_id` BIGINT DEFAULT NULL,
+  `config_id` BIGINT DEFAULT NULL,
+  `transaction_method` VARCHAR(32) NOT NULL DEFAULT 'BOTH',
+  `exclude_base_fluids` TINYINT(1) NOT NULL DEFAULT 1,
+  `random_seed` BIGINT NOT NULL DEFAULT 42,
+  `total_raw_rows` BIGINT NOT NULL DEFAULT 0,
+  `valid_rows` BIGINT NOT NULL DEFAULT 0,
+  `removed_rows` BIGINT NOT NULL DEFAULT 0,
+  `unique_std_drugs` BIGINT NOT NULL DEFAULT 0,
+  `unmapped_count` BIGINT NOT NULL DEFAULT 0,
+  `status` VARCHAR(32) NOT NULL DEFAULT 'COMPLETED',
+  `is_locked` TINYINT(1) NOT NULL DEFAULT 0,
+  `created_by` VARCHAR(64) DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_pr_code` (`run_code`),
+  CONSTRAINT `fk_pr_dataset` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_pr_dv` FOREIGN KEY (`dataset_version_id`) REFERENCES `dataset_versions` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_pr_config` FOREIGN KEY (`config_id`) REFERENCES `preprocessing_configs` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
+CREATE TABLE `split_manifests` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `manifest_code` VARCHAR(64) NOT NULL,
+  `preprocessing_run_id` BIGINT NOT NULL,
+  `dataset_id` BIGINT NOT NULL,
+  `group_by_column` VARCHAR(64) NOT NULL DEFAULT 'subject_id',
+  `random_seed` BIGINT NOT NULL DEFAULT 42,
+  `train_patients` BIGINT NOT NULL DEFAULT 0,
+  `val_patients` BIGINT NOT NULL DEFAULT 0,
+  `test_patients` BIGINT NOT NULL DEFAULT 0,
+  `train_transactions` BIGINT NOT NULL DEFAULT 0,
+  `val_transactions` BIGINT NOT NULL DEFAULT 0,
+  `test_transactions` BIGINT NOT NULL DEFAULT 0,
+  `disjoint_verified` TINYINT(1) NOT NULL DEFAULT 1,
+  `patient_assignments_json` TEXT DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_sm_code` (`manifest_code`),
+  CONSTRAINT `fk_sm_pr` FOREIGN KEY (`preprocessing_run_id`) REFERENCES `preprocessing_runs` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_sm_dataset` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
 CREATE TABLE `cleaned_prescriptions` (
   `id` BIGINT NOT NULL AUTO_INCREMENT,
   `dataset_id` BIGINT NOT NULL,
+  `preprocessing_run_id` BIGINT DEFAULT NULL,
   `raw_id` BIGINT DEFAULT NULL,
   `subject_id` BIGINT DEFAULT NULL,
   `hadm_id` BIGINT DEFAULT NULL,
@@ -219,8 +306,12 @@ CREATE TABLE `cleaned_prescriptions` (
 CREATE TABLE `drug_mappings` (
   `id` BIGINT NOT NULL AUTO_INCREMENT,
   `dataset_id` BIGINT NOT NULL,
+  `preprocessing_run_id` BIGINT DEFAULT NULL,
   `drug_code` VARCHAR(64) NOT NULL,
   `canonical_name` VARCHAR(191) NOT NULL,
+  `mapping_source` VARCHAR(64) NOT NULL DEFAULT 'NORMALIZATION_V2',
+  `mapping_confidence` DOUBLE NOT NULL DEFAULT 1.0,
+  `mapping_reason` VARCHAR(255) DEFAULT NULL,
   `original_variants` TEXT DEFAULT NULL,
   `occurrence_count` BIGINT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
@@ -228,9 +319,27 @@ CREATE TABLE `drug_mappings` (
   CONSTRAINT `fk_dm_dataset` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 
+CREATE TABLE `versioned_drug_mappings` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `preprocessing_run_id` BIGINT NOT NULL,
+  `dataset_id` BIGINT NOT NULL,
+  `drug_code` VARCHAR(64) NOT NULL,
+  `canonical_name` VARCHAR(191) NOT NULL,
+  `mapping_source` VARCHAR(64) NOT NULL DEFAULT 'NORMALIZATION_V2',
+  `mapping_confidence` DOUBLE NOT NULL DEFAULT 1.0,
+  `mapping_reason` VARCHAR(255) DEFAULT NULL,
+  `original_variants` TEXT DEFAULT NULL,
+  `occurrence_count` BIGINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_vdm_pr_code` (`preprocessing_run_id`, `drug_code`),
+  CONSTRAINT `fk_vdm_pr` FOREIGN KEY (`preprocessing_run_id`) REFERENCES `preprocessing_runs` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_vdm_dataset` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
 CREATE TABLE `data_quality_reports` (
   `id` BIGINT NOT NULL AUTO_INCREMENT,
   `dataset_id` BIGINT NOT NULL,
+  `preprocessing_run_id` BIGINT DEFAULT NULL,
   `total_raw_rows` BIGINT NOT NULL DEFAULT 0,
   `valid_rows` BIGINT NOT NULL DEFAULT 0,
   `removed_rows` BIGINT NOT NULL DEFAULT 0,
@@ -238,6 +347,8 @@ CREATE TABLE `data_quality_reports` (
   `missing_drug_rows` BIGINT NOT NULL DEFAULT 0,
   `missing_hadm_rows` BIGINT NOT NULL DEFAULT 0,
   `invalid_date_rows` BIGINT NOT NULL DEFAULT 0,
+  `unmapped_drugs_count` BIGINT NOT NULL DEFAULT 0,
+  `temporal_skipped_missing_date` BIGINT NOT NULL DEFAULT 0,
   `unique_patients` BIGINT NOT NULL DEFAULT 0,
   `unique_admissions` BIGINT NOT NULL DEFAULT 0,
   `unique_raw_drugs` BIGINT NOT NULL DEFAULT 0,
@@ -252,6 +363,8 @@ CREATE TABLE `data_quality_reports` (
 CREATE TABLE `mining_transactions` (
   `id` BIGINT NOT NULL AUTO_INCREMENT,
   `dataset_id` BIGINT NOT NULL,
+  `preprocessing_run_id` BIGINT DEFAULT NULL,
+  `split_manifest_id` BIGINT DEFAULT NULL,
   `transaction_code` VARCHAR(80) NOT NULL,
   `subject_id` BIGINT NOT NULL,
   `hadm_id` BIGINT NOT NULL,
@@ -273,10 +386,33 @@ CREATE TABLE `mining_transaction_items` (
   CONSTRAINT `fk_mti_mapping` FOREIGN KEY (`drug_mapping_id`) REFERENCES `drug_mappings` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
 
+CREATE TABLE `experiment_runs` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `experiment_code` VARCHAR(64) NOT NULL,
+  `dataset_id` BIGINT NOT NULL,
+  `preprocessing_run_id` BIGINT DEFAULT NULL,
+  `split_manifest_id` BIGINT DEFAULT NULL,
+  `config_json` TEXT DEFAULT NULL,
+  `git_commit_sha` VARCHAR(64) DEFAULT NULL,
+  `summary_json` TEXT DEFAULT NULL,
+  `status` VARCHAR(32) NOT NULL DEFAULT 'COMPLETED',
+  `started_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `completed_at` DATETIME DEFAULT NULL,
+  `created_by` VARCHAR(64) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_exp_code` (`experiment_code`),
+  CONSTRAINT `fk_exp_dataset` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_exp_pr` FOREIGN KEY (`preprocessing_run_id`) REFERENCES `preprocessing_runs` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_exp_sm` FOREIGN KEY (`split_manifest_id`) REFERENCES `split_manifests` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+
 CREATE TABLE `mining_runs` (
   `id` BIGINT NOT NULL AUTO_INCREMENT,
   `run_code` VARCHAR(64) NOT NULL,
   `dataset_id` BIGINT NOT NULL,
+  `preprocessing_run_id` BIGINT DEFAULT NULL,
+  `split_manifest_id` BIGINT DEFAULT NULL,
+  `dataset_version_id` BIGINT DEFAULT NULL,
   `algorithm_name` VARCHAR(32) NOT NULL,
   `transaction_method` VARCHAR(32) NOT NULL,
   `split_scope` VARCHAR(24) NOT NULL DEFAULT 'TRAIN',
@@ -292,6 +428,10 @@ CREATE TABLE `mining_runs` (
   `rule_gen_ms` BIGINT NOT NULL DEFAULT 0,
   `execution_time_ms` BIGINT NOT NULL DEFAULT 0,
   `memory_used_bytes` BIGINT NOT NULL DEFAULT 0,
+  `config_snapshot_json` TEXT DEFAULT NULL,
+  `random_seed` BIGINT DEFAULT 42,
+  `git_commit_sha` VARCHAR(64) DEFAULT NULL,
+  `dataset_checksum` VARCHAR(128) DEFAULT NULL,
   `status` VARCHAR(24) NOT NULL DEFAULT 'PENDING',
   `error_message` TEXT DEFAULT NULL,
   `started_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -346,6 +486,8 @@ CREATE TABLE `association_rules` (
   `test_lift` DOUBLE DEFAULT NULL,
   `test_support_count` BIGINT DEFAULT NULL,
   `evidence_status` VARCHAR(64) DEFAULT 'PENDING_EVALUATION',
+  `validation_evidence_status` VARCHAR(64) DEFAULT 'PENDING_EVALUATION',
+  `test_evidence_status` VARCHAR(64) DEFAULT 'PENDING_EVALUATION',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   CONSTRAINT `fk_ar_run` FOREIGN KEY (`mining_run_id`) REFERENCES `mining_runs` (`id`) ON DELETE CASCADE
@@ -375,6 +517,21 @@ CREATE TABLE `evaluation_results` (
   `median_lift` DOUBLE NOT NULL DEFAULT 0.0,
   `baseline_pop_precision` DOUBLE NOT NULL DEFAULT 0.0,
   `baseline_cooc_precision` DOUBLE NOT NULL DEFAULT 0.0,
+  `macro_f1_at_k` DOUBLE NOT NULL DEFAULT 0.0,
+  `micro_f1_at_k` DOUBLE NOT NULL DEFAULT 0.0,
+  `mrr` DOUBLE NOT NULL DEFAULT 0.0,
+  `ndcg_at_k` DOUBLE NOT NULL DEFAULT 0.0,
+  `query_coverage` DOUBLE NOT NULL DEFAULT 0.0,
+  `item_coverage` DOUBLE NOT NULL DEFAULT 0.0,
+  `strict_retention_rate` DOUBLE NOT NULL DEFAULT 0.0,
+  `relaxed_retention_rate` DOUBLE NOT NULL DEFAULT 0.0,
+  `positive_retention_rate` DOUBLE NOT NULL DEFAULT 0.0,
+  `insufficient_evidence_rate` DOUBLE NOT NULL DEFAULT 0.0,
+  `baseline_jaccard_precision` DOUBLE NOT NULL DEFAULT 0.0,
+  `baseline_cond_prob_precision` DOUBLE NOT NULL DEFAULT 0.0,
+  `baseline_cosine_precision` DOUBLE NOT NULL DEFAULT 0.0,
+  `hide_ratio` DOUBLE NOT NULL DEFAULT 0.30,
+  `ranking_strategy` VARCHAR(64) NOT NULL DEFAULT 'LIFT_X_CONF',
   `evaluated_transactions` INT NOT NULL DEFAULT 0,
   `evaluated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -393,10 +550,21 @@ CREATE TABLE `model_versions` (
   `rule_count` BIGINT NOT NULL DEFAULT 0,
   `validation_f1_at_5` DOUBLE DEFAULT NULL,
   `test_f1_at_5` DOUBLE DEFAULT NULL,
+  `lifecycle_status` VARCHAR(32) NOT NULL DEFAULT 'DRAFT',
+  `dataset_version_id` BIGINT DEFAULT NULL,
+  `preprocessing_run_id` BIGINT DEFAULT NULL,
+  `mapping_version_tag` VARCHAR(64) DEFAULT NULL,
+  `split_manifest_id` BIGINT DEFAULT NULL,
+  `validation_eval_id` BIGINT DEFAULT NULL,
+  `test_eval_id` BIGINT DEFAULT NULL,
   `is_active` TINYINT(1) NOT NULL DEFAULT 0,
   `selection_rationale` TEXT DEFAULT NULL,
+  `approved_by` VARCHAR(64) DEFAULT NULL,
+  `approved_at` DATETIME DEFAULT NULL,
   `activated_by` VARCHAR(64) DEFAULT NULL,
   `activated_at` DATETIME DEFAULT NULL,
+  `archived_at` DATETIME DEFAULT NULL,
+  `version_lock` BIGINT NOT NULL DEFAULT 0,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_model_versions_code` (`version_code`),
@@ -410,6 +578,11 @@ CREATE TABLE `drug_interaction_signals` (
   `drug_b_name` VARCHAR(191) NOT NULL,
   `adverse_event` VARCHAR(255) NOT NULL,
   `source_name` VARCHAR(120) NOT NULL,
+  `source_id` VARCHAR(64) DEFAULT NULL,
+  `source_version` VARCHAR(32) DEFAULT NULL,
+  `raw_drug_code` VARCHAR(64) DEFAULT NULL,
+  `signal_type` VARCHAR(64) NOT NULL DEFAULT 'DEMO_REFERENCE_SIGNAL',
+  `mapping_confidence` DOUBLE NOT NULL DEFAULT 0.85,
   `severity_note` VARCHAR(255) DEFAULT NULL,
   `reference_url` VARCHAR(500) DEFAULT NULL,
   PRIMARY KEY (`id`)

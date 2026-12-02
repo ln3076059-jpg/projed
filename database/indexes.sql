@@ -16,3 +16,8 @@ CREATE INDEX `idx_ar_antecedent` ON `association_rules` (`mining_run_id`, `antec
 CREATE INDEX `idx_ari_rule_role_code` ON `association_rule_items` (`rule_id`, `role_type`, `drug_code`);
 CREATE INDEX `idx_dis_pair` ON `drug_interaction_signals` (`drug_a_name`, `drug_b_name`);
 CREATE INDEX `idx_audit_created` ON `audit_logs` (`created_at`);
+CREATE INDEX `idx_pr_dataset` ON `preprocessing_runs` (`dataset_id`, `created_at`);
+CREATE INDEX `idx_sm_dataset` ON `split_manifests` (`dataset_id`, `preprocessing_run_id`);
+CREATE INDEX `idx_mt_pr_method_split` ON `mining_transactions` (`preprocessing_run_id`, `transaction_method`, `split_set`);
+CREATE INDEX `idx_mr_pr_scope` ON `mining_runs` (`preprocessing_run_id`, `split_scope`);
+CREATE INDEX `idx_mv_status_active` ON `model_versions` (`lifecycle_status`, `is_active`);

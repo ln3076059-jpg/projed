@@ -10,6 +10,7 @@ public class MiningRequestDto {
     @NotNull
     private Long datasetId;
 
+    private Long preprocessingRunId;
     private String transactionMethod = "ADMISSION";
     private String splitScope = "TRAIN";
 
@@ -33,6 +34,8 @@ public class MiningRequestDto {
 
     public Long getDatasetId() { return datasetId; }
     public void setDatasetId(Long datasetId) { this.datasetId = datasetId; }
+    public Long getPreprocessingRunId() { return preprocessingRunId; }
+    public void setPreprocessingRunId(Long preprocessingRunId) { this.preprocessingRunId = preprocessingRunId; }
     public String getTransactionMethod() { return transactionMethod; }
     public void setTransactionMethod(String transactionMethod) { this.transactionMethod = transactionMethod; }
     public String getSplitScope() { return splitScope; }

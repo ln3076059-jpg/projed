@@ -23,6 +23,26 @@ public interface MiningTransactionRepository extends JpaRepository<MiningTransac
             @Param("datasetId") Long datasetId,
             @Param("method") String method);
 
+    @Query("SELECT DISTINCT mt FROM MiningTransaction mt LEFT JOIN FETCH mt.items " +
+           "WHERE mt.preprocessingRunId = :prId AND mt.transactionMethod = :method AND mt.splitSet = :splitSet")
+    List<MiningTransaction> findWithItemsByPreprocessingRunAndMethodAndSplit(
+            @Param("prId") Long preprocessingRunId,
+            @Param("method") String method,
+            @Param("splitSet") String splitSet);
+
+    @Query("SELECT DISTINCT mt FROM MiningTransaction mt LEFT JOIN FETCH mt.items " +
+           "WHERE mt.preprocessingRunId = :prId AND mt.transactionMethod = :method")
+    List<MiningTransaction> findWithItemsByPreprocessingRunAndMethod(
+            @Param("prId") Long preprocessingRunId,
+            @Param("method") String method);
+
+    @Query("SELECT COUNT(mt) FROM MiningTransaction mt WHERE mt.datasetId = :datasetId " +
+           "AND (:prId IS NULL OR mt.preprocessingRunId = :prId) AND mt.splitSet = :splitSet")
+    long countByDatasetAndPrAndSplit(
+            @Param("datasetId") Long datasetId,
+            @Param("prId") Long preprocessingRunId,
+            @Param("splitSet") String splitSet);
+
     @Query("SELECT mt FROM MiningTransaction mt WHERE mt.datasetId = :datasetId AND mt.transactionMethod = :method " +
            "AND (:splitSet = '' OR mt.splitSet = :splitSet) " +
            "AND (:q = '' OR LOWER(mt.transactionCode) LIKE LOWER(CONCAT('%', :q, '%')) " +

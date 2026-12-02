@@ -24,12 +24,12 @@
 
                 <div th:if="${eda != null}">
                     <div class="row">
-                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-primary shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Dòng gốc</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.totalRawRows}">0</div></div></div></div>
-                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-success shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-success text-uppercase mb-1">Hợp lệ</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.validCleanedRows}">0</div></div></div></div>
-                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-danger shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Đã loại</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.removedRows}">0</div></div></div></div>
-                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-info shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-info text-uppercase mb-1">Bệnh nhân</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.uniquePatients}">0</div></div></div></div>
-                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-warning shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Đợt NV</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.uniqueAdmissions}">0</div></div></div></div>
-                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-dark shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-dark text-uppercase mb-1">Thuốc chuẩn</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.uniqueStdDrugs}">0</div></div></div></div>
+                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-primary shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Dòng kê đơn gốc</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.totalRawRows}">0</div></div></div></div>
+                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-success shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-success text-uppercase mb-1">Hợp lệ sau lọc</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.validCleanedRows}">0</div></div></div></div>
+                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-danger shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Trùng / Loại</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.removedRows + ' (' + eda.duplicateRatePercent + '% dup)'}">0</div></div></div></div>
+                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-info shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-info text-uppercase mb-1">Bệnh nhân (Rx / Tổng)</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.uniquePatients + ' / ' + (eda.patientsInRawCohort > 0 ? eda.patientsInRawCohort : eda.uniquePatients)}">0</div></div></div></div>
+                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-warning shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Đợt NV (Rx / Tổng)</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.uniqueAdmissions + ' / ' + (eda.admissionsInRawCohort > 0 ? eda.admissionsInRawCohort : eda.uniqueAdmissions)}">0</div></div></div></div>
+                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-dark shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-dark text-uppercase mb-1">Thuốc chuẩn / Hiếm</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.uniqueStdDrugs + ' (' + eda.rareDrugRatePercent + '% hiếm)'}">0</div></div></div></div>
                     </div>
 
                     <div class="row">
@@ -41,12 +41,58 @@
                         </div>
                         <div class="col-lg-6 mb-4">
                             <div class="card shadow mb-4">
-                                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Phân bố độ dài giao dịch</h6></div>
-                                <div class="card-body"><div style="height:160px;"><canvas id="edaTxDist"></canvas></div></div>
+                                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Phân bố độ dài giao dịch &amp; Trước/Sau chuẩn hóa</h6></div>
+                                <div class="card-body">
+                                    <div style="height:160px;"><canvas id="edaTxDist"></canvas></div>
+                                    <div class="small text-muted mt-2" th:if="${eda.txLengthStats != null}">
+                                        Độ dài giao dịch: Min=<strong th:text="${eda.txLengthStats['min']}"></strong>,
+                                        Median=<strong th:text="${eda.txLengthStats['median']}"></strong>,
+                                        Mean=<strong th:text="${eda.txLengthStats['mean']}"></strong>,
+                                        Max=<strong th:text="${eda.txLengthStats['max']}"></strong>,
+                                        IQR=<strong th:text="${eda.txLengthStats['iqr']}"></strong>.
+                                        Giảm biến thể thuốc: <strong th:text="${eda.uniqueRawDrugs + ' → ' + eda.uniqueStdDrugs + ' (' + (eda.beforeAfterStats != null ? eda.beforeAfterStats['drugVariantReductionPercent'] : 0) + '%)'}"></strong>.
+                                    </div>
+                                </div>
                             </div>
                             <div class="card shadow">
                                 <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-warning">Tỷ lệ thiếu dữ liệu theo cột (%)</h6></div>
                                 <div class="card-body"><div style="height:160px;"><canvas id="edaMissing"></canvas></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row" th:if="${eda.drugTypeDist != null && !#lists.isEmpty(eda.drugTypeDist)}">
+                        <div class="col-lg-4 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Phân bố theo DRUG_TYPE</h6></div>
+                                <div class="card-body">
+                                    <table class="table table-sm table-bordered mb-0">
+                                        <thead><tr><th>Loại thuốc</th><th>Số dòng</th></tr></thead>
+                                        <tbody><tr th:each="t : ${eda.drugTypeDist}"><td th:text="${t.name}"></td><td class="font-weight-bold" th:text="${t.count}"></td></tr></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Top đường dùng (ROUTE)</h6></div>
+                                <div class="card-body">
+                                    <table class="table table-sm table-bordered mb-0">
+                                        <thead><tr><th>Đường dùng</th><th>Số dòng</th></tr></thead>
+                                        <tbody><tr th:each="rt : ${eda.routeDist}"><td th:text="${rt.name}"></td><td class="font-weight-bold" th:text="${rt.count}"></td></tr></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Phân bố thuốc theo Nhóm bệnh ICD-9</h6></div>
+                                <div class="card-body">
+                                    <table class="table table-sm table-bordered mb-0">
+                                        <thead><tr><th>Chương bệnh ICD-9</th><th>Tổng lượt thuốc</th></tr></thead>
+                                        <tbody><tr th:each="dg : ${eda.drugByDiagnosisGroup}"><td th:text="${dg.name}"></td><td class="font-weight-bold" th:text="${dg.count}"></td></tr></tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>

@@ -16,6 +16,15 @@ public class MiningRun {
     @Column(name = "dataset_id", nullable = false)
     private Long datasetId;
 
+    @Column(name = "preprocessing_run_id")
+    private Long preprocessingRunId;
+
+    @Column(name = "split_manifest_id")
+    private Long splitManifestId;
+
+    @Column(name = "dataset_version_id")
+    private Long datasetVersionId;
+
     @Column(name = "algorithm_name", nullable = false, length = 32)
     private String algorithmName;
 
@@ -61,6 +70,18 @@ public class MiningRun {
     @Column(name = "memory_used_bytes", nullable = false)
     private Long memoryUsedBytes = 0L;
 
+    @Column(name = "config_snapshot_json", columnDefinition = "TEXT")
+    private String configSnapshotJson;
+
+    @Column(name = "random_seed")
+    private Long randomSeed = 42L;
+
+    @Column(name = "git_commit_sha", length = 64)
+    private String gitCommitSha;
+
+    @Column(name = "dataset_checksum", length = 128)
+    private String datasetChecksum;
+
     @Column(nullable = false, length = 24)
     private String status = "PENDING";
 
@@ -82,6 +103,12 @@ public class MiningRun {
     public void setRunCode(String runCode) { this.runCode = runCode; }
     public Long getDatasetId() { return datasetId; }
     public void setDatasetId(Long datasetId) { this.datasetId = datasetId; }
+    public Long getPreprocessingRunId() { return preprocessingRunId; }
+    public void setPreprocessingRunId(Long preprocessingRunId) { this.preprocessingRunId = preprocessingRunId; }
+    public Long getSplitManifestId() { return splitManifestId; }
+    public void setSplitManifestId(Long splitManifestId) { this.splitManifestId = splitManifestId; }
+    public Long getDatasetVersionId() { return datasetVersionId; }
+    public void setDatasetVersionId(Long datasetVersionId) { this.datasetVersionId = datasetVersionId; }
     public String getAlgorithmName() { return algorithmName; }
     public void setAlgorithmName(String algorithmName) { this.algorithmName = algorithmName; }
     public String getTransactionMethod() { return transactionMethod; }
@@ -112,6 +139,14 @@ public class MiningRun {
     public void setExecutionTimeMs(Long executionTimeMs) { this.executionTimeMs = executionTimeMs; }
     public Long getMemoryUsedBytes() { return memoryUsedBytes; }
     public void setMemoryUsedBytes(Long memoryUsedBytes) { this.memoryUsedBytes = memoryUsedBytes; }
+    public String getConfigSnapshotJson() { return configSnapshotJson; }
+    public void setConfigSnapshotJson(String configSnapshotJson) { this.configSnapshotJson = configSnapshotJson; }
+    public Long getRandomSeed() { return randomSeed; }
+    public void setRandomSeed(Long randomSeed) { this.randomSeed = randomSeed; }
+    public String getGitCommitSha() { return gitCommitSha; }
+    public void setGitCommitSha(String gitCommitSha) { this.gitCommitSha = gitCommitSha; }
+    public String getDatasetChecksum() { return datasetChecksum; }
+    public void setDatasetChecksum(String datasetChecksum) { this.datasetChecksum = datasetChecksum; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public String getErrorMessage() { return errorMessage; }

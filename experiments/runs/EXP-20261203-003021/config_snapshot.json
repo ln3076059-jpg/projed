@@ -1,0 +1,21 @@
+{
+  "dataset" : "MIMIC-III Clinical Database Demo v1.4 (PRESCRIPTIONS.csv)",
+  "seed" : 42,
+  "split_ratio" : {
+    "train" : 0.7,
+    "validation" : 0.15,
+    "test" : 0.15,
+    "group_by" : "subject_id"
+  },
+  "transaction_methods" : [ "ADMISSION", "TEMPORAL" ],
+  "exclude_base_fluids" : true,
+  "parameter_grid" : {
+    "min_support" : [ 0.05, 0.08, 0.1, 0.15, 0.2 ],
+    "min_confidence" : [ 0.3, 0.5, 0.7, 0.9 ],
+    "min_lift" : [ 1.0, 1.2, 1.5, 2.0 ],
+    "min_support_count" : 3,
+    "max_itemset_size" : 3
+  },
+  "algorithms" : [ "APRIORI", "FP_GROWTH" ],
+  "evaluation_k_values" : [ 3, 5, 10 ]
+}

@@ -1,0 +1,19 @@
+{
+  "resamples" : 200,
+  "testPatientsCount" : 14,
+  "armF1At5_95CI" : {
+    "mean" : 0.169,
+    "ci_lower_95" : 0.1216,
+    "ci_upper_95" : 0.2227
+  },
+  "deltaPrecisionAt5_vs_Popularity_95CI" : {
+    "mean" : -0.0592,
+    "ci_lower_95" : -0.0886,
+    "ci_upper_95" : -0.0346
+  },
+  "deltaPrecisionAt5_vs_Cooccurrence_95CI" : {
+    "mean" : -0.0659,
+    "ci_lower_95" : -0.0935,
+    "ci_upper_95" : -0.0362
+  }
+}

@@ -1,0 +1,15 @@
+# BẢNG ĐỐI CHIẾU YÊU CẦU HỌC PHẦN & ĐỀ TÀI (`COURSE_REQUIREMENTS_TRACEABILITY`)
+
+> Đối chiếu toàn bộ yêu cầu từ Mục 2.2 đến Mục 2.6 của đề tài *"Ứng dụng kỹ thuật khai phá luật kết hợp tích hợp vào hệ thống quản lý bệnh viện trên công nghệ Java để giải quyết bài toán kết hợp thuốc điều trị"* cùng các yêu cầu khoa học trong Master Prompt.
+
+| Hạng mục / Câu hỏi | Yêu cầu cụ thể | Hiện thực trong mã nguồn / CSDL | Tài liệu / Dữ liệu kiểm chứng |
+|---|---|---|---|
+| **RQ1** (Apriori vs FP-Growth) | Cùng dữ liệu, tham số, định nghĩa phải cho tập phổ biến và tập luật đồng nhất | `AprioriAlgorithm`, `FPGrowthAlgorithm`, dùng chung `AssociationRuleGenerator` & `RuleMetricsCalculator` | `BruteForceAndStatisticalRigorTest` (25 random trials == Brute Force) & `experiment_comparison.csv` (`equivVerified`) |
+| **RQ2** (ADMISSION vs TEMPORAL & `excludeBaseFluids`) | Đánh giá ảnh hưởng phương pháp biểu diễn giao dịch & lọc dung môi nền | `DataPreprocessingService.runVersionedPreprocessing` (chia sẻ chung `SplitManifest` theo `subject_id`) | `exclude_base_ablation.json`, `experiment_comparison.csv` (cả `ADMISSION` & `TEMPORAL`) |
+| **RQ3** (ARM vs Baselines) | Đối chiếu khả năng khôi phục thuốc bị che giấu của ARM với baselines & chiến lược ranking | `ModelEvaluationService` (6 ranking strategies, Single vs All consequent, 5 baselines: Pop, Co-oc, Jaccard, CondProb, Cosine) | `ranking_ablation.csv`, `hide_ratio_sensitivity.csv`, `baseline_comparison.csv`, `bootstrap_ci.json` |
+| **RQ4** (Runtime, Memory, Scalability) | Đo thời gian có JVM warm-up, median/IQR, bộ nhớ và mở rộng 25/50/75/100% | `RealExperimentRunner.benchmarkAlgorithm` (2 warm-up + 5 bench runs) & `writeScalabilityCsv` | `experiment_comparison.csv`, `scalability_results.csv` |
+| **2.2** Dữ liệu nguồn & EDA | Xác thực MIMIC-III Demo v1.4 & thống kê mô tả đa chiều | `dataset_manifest.json`, `DataAnalysisService`, `/eda` (`eda.html`) | `datasets/dataset_manifest.json`, `eda_summary.json` |
+| **2.3** Tiền xử lý & Biểu diễn | Làm sạch, chuẩn hóa tên thuốc, không rò rỉ bệnh nhân, phiên bản hóa bất biến | `DataPreprocessingService`, `preprocessing_runs`, `split_manifests`, `versioned_drug_mappings` | `SecurityAndVersioningIntegrationTest`, `datasets/processed/*.csv` |
+| **2.4** Thuật toán & Thực nghiệm | Tự cài đặt Java thuần Apriori & FP-Growth, công thức chuẩn, full grid | `algorithm/apriori/*`, `algorithm/fpgrowth/*`, `experiment_grid.json` | `experiments/runs/<expCode>/` |
+| **2.5** Đánh giá & Vòng đời mô hình | Đánh giá Validation/Test độc lập, không fallback Train Lift, Lifecycle & Rollback | `ModelEvaluationService`, `ModelSelectionService`, `ModelVersionService` (`DRAFT->VALIDATED->TESTED->APPROVED->ACTIVE->ARCHIVED`) | `HospitalDrugMiningIntegrationTest`, `SecurityAndVersioningIntegrationTest` |
+| **2.6** Tích hợp Website & An toàn | Giao diện SB Admin 2, tích hợp AJAX ở đơn thuốc, RBAC/CSRF/TWOSIDES & giới hạn lâm sàng | `prescription_form.html`, `RecommendationService`, `SecurityConfig`, `drug_interaction_signals` | Kiểm thử MockMvc + kiểm tra HTTP thực tế |

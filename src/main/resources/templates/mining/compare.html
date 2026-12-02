@@ -22,6 +22,11 @@
                     <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center">
                         <h6 class="m-0 font-weight-bold text-primary">Bảng Đối chiếu Thực nghiệm (5 cột)</h6>
                         <form method="get" th:action="@{/compare}" class="form-inline">
+                            <select name="method" class="form-control form-control-sm mr-2">
+                                <option value="ALL" th:selected="${method == null || method == 'ALL'}">Tất cả phương pháp</option>
+                                <option value="ADMISSION" th:selected="${method == 'ADMISSION'}">ADMISSION</option>
+                                <option value="TEMPORAL" th:selected="${method == 'TEMPORAL'}">TEMPORAL</option>
+                            </select>
                             <div class="input-group input-group-sm">
                                 <input type="text" name="q" th:value="${q}" class="form-control bg-light" placeholder="Lọc mã chạy, thuật toán...">
                                 <div class="input-group-append"><button class="btn btn-primary" type="submit"><i class="fas fa-search"></i></button></div>

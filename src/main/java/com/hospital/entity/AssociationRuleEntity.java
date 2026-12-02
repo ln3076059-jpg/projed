@@ -79,6 +79,12 @@ public class AssociationRuleEntity {
     @Column(name = "evidence_status", length = 64)
     private String evidenceStatus = "PENDING_EVALUATION";
 
+    @Column(name = "validation_evidence_status", length = 64)
+    private String validationEvidenceStatus = "PENDING_EVALUATION";
+
+    @Column(name = "test_evidence_status", length = 64)
+    private String testEvidenceStatus = "PENDING_EVALUATION";
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -132,6 +138,10 @@ public class AssociationRuleEntity {
     public void setTestSupportCount(Long testSupportCount) { this.testSupportCount = testSupportCount; }
     public String getEvidenceStatus() { return evidenceStatus; }
     public void setEvidenceStatus(String evidenceStatus) { this.evidenceStatus = evidenceStatus; }
+    public String getValidationEvidenceStatus() { return validationEvidenceStatus; }
+    public void setValidationEvidenceStatus(String validationEvidenceStatus) { this.validationEvidenceStatus = validationEvidenceStatus; }
+    public String getTestEvidenceStatus() { return testEvidenceStatus; }
+    public void setTestEvidenceStatus(String testEvidenceStatus) { this.testEvidenceStatus = testEvidenceStatus; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public List<AssociationRuleItem> getItems() { return items; }

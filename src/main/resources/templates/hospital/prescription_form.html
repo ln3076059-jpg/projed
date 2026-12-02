@@ -17,14 +17,15 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-lg-8">
+                    <div class="col-lg-7">
                         <div class="card shadow mb-4">
                             <div class="card-header py-3">
                                 <h6 class="m-0 font-weight-bold text-primary">Chi tiết Đơn thuốc Minh họa</h6>
                             </div>
                             <div class="card-body">
-                                <form th:action="@{/prescriptions/save}" method="post">
+                                <form th:action="@{/prescriptions/save}" method="post" id="prescriptionForm">
                                     <input type="hidden" name="id" th:value="${prescription.id}">
+                                    <input type="hidden" id="csrfTokenField" th:value="${_csrf?.token}">
                                     <div class="form-row">
                                         <div class="form-group col-md-8">
                                             <label class="font-weight-bold small text-gray-700">Đợt điều trị <span class="text-danger">*</span></label>
@@ -44,8 +45,9 @@
                                     </div>
                                     <div class="form-group">
                                         <label class="font-weight-bold small text-gray-700">Chọn các thuốc trong đơn (Giữ Ctrl để chọn nhiều) <span class="text-danger">*</span></label>
-                                        <select name="drugIds" class="form-control" multiple size="8" required>
+                                        <select name="drugIds" id="drugSelect" class="form-control" multiple size="8" required>
                                             <option th:each="d : ${drugs}" th:value="${d.id}"
+                                                    th:attr="data-generic=${d.genericName}"
                                                     th:selected="${#lists.contains(selectedDrugIds, d.id)}"
                                                     th:text="${d.drugName + ' [' + d.genericName + ']'}"></option>
                                         </select>
@@ -55,26 +57,41 @@
                                         <input type="text" name="notes" th:value="${prescription.notes}" class="form-control" placeholder="Ghi chú minh họa">
                                     </div>
                                     <hr>
-                                    <div class="d-flex justify-content-end">
-                                        <a th:href="@{/prescriptions}" class="btn btn-light border mr-2">Hủy bỏ</a>
-                                        <button type="submit" class="btn btn-primary btn-icon-split">
-                                            <span class="icon text-white-50"><i class="fas fa-save"></i></span>
-                                            <span class="text" th:text="${isEdit ? 'Cập nhật đơn thuốc' : 'Lưu đơn thuốc'}">Lưu</span>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <button type="button" id="btnAnalyzeCombo" class="btn btn-success btn-sm">
+                                            <i class="fas fa-microscope mr-1"></i> Phân tích tổ hợp thuốc ngay
                                         </button>
+                                        <div>
+                                            <a th:href="@{/prescriptions}" class="btn btn-light border mr-2">Hủy bỏ</a>
+                                            <button type="submit" class="btn btn-primary btn-icon-split">
+                                                <span class="icon text-white-50"><i class="fas fa-save"></i></span>
+                                                <span class="text" th:text="${isEdit ? 'Cập nhật đơn thuốc' : 'Lưu đơn thuốc'}">Lưu</span>
+                                            </button>
+                                        </div>
                                     </div>
                                 </form>
                             </div>
                         </div>
                     </div>
 
-                    <div class="col-lg-4">
+                    <div class="col-lg-5">
                         <div class="card border-left-success shadow mb-4">
+                            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                                <h6 class="m-0 font-weight-bold text-success"><i class="fas fa-lightbulb mr-1"></i> Gợi ý đối chiếu tổ hợp thuốc</h6>
+                                <a th:href="@{/recommendations}" class="btn btn-outline-success btn-sm">Màn hình chi tiết</a>
+                            </div>
                             <div class="card-body">
-                                <h6 class="font-weight-bold text-success"><i class="fas fa-lightbulb mr-1"></i> Gợi ý đối chiếu</h6>
-                                <p class="small text-gray-700">
-                                    Sau khi lưu đơn thuốc minh họa, bạn có thể chuyển sang màn hình <strong>Phân tích tổ hợp thuốc</strong> để tra cứu các thuốc thường đồng xuất hiện trong dữ liệu MIMIC-III.
-                                </p>
-                                <a th:href="@{/recommendations}" class="btn btn-success btn-sm btn-block">Mở Phân tích tổ hợp thuốc</a>
+                                <div class="alert alert-warning small py-2 mb-3">
+                                    <i class="fas fa-exclamation-triangle mr-1"></i>
+                                    <strong>Giới hạn diễn giải:</strong> Kết quả phản ánh đồng xuất hiện thống kê lịch sử (MIMIC-III Demo); <strong>KHÔNG</strong> tự động kê đơn hay thay thế quyết định bác sĩ.
+                                </div>
+                                <div id="comboLoading" class="text-center py-3 d-none">
+                                    <div class="spinner-border spinner-border-sm text-success" role="status"></div>
+                                    <span class="small text-muted ml-2">Đang đối chiếu luật kết hợp từ mô hình đang kích hoạt...</span>
+                                </div>
+                                <div id="comboResultArea" class="small text-gray-700">
+                                    <p class="text-muted mb-0">Chọn từ 1 thuốc trở lên ở danh sách bên trái rồi nhấn <strong>Phân tích tổ hợp thuốc ngay</strong> để đối chiếu luật đồng xuất hiện và tín hiệu tương tác tham khảo TWOSIDES.</p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -85,5 +102,91 @@
     </div>
 </div>
 <div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+<script>
+    (function () {
+        const drugSelect = document.getElementById('drugSelect');
+        const btnAnalyze = document.getElementById('btnAnalyzeCombo');
+        const loadingEl = document.getElementById('comboLoading');
+        const resultEl = document.getElementById('comboResultArea');
+
+        function getCsrfToken() {
+            const hidden = document.getElementById('csrfTokenField');
+            if (hidden && hidden.value) return hidden.value;
+            const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+            return match ? decodeURIComponent(match[1]) : '';
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        async function runAnalysis() {
+            const selected = Array.from(drugSelect.selectedOptions)
+                .map(opt => opt.getAttribute('data-generic') || opt.text)
+                .filter(Boolean);
+            if (selected.length === 0) {
+                resultEl.innerHTML = '<div class="alert alert-info small mb-0">Vui lòng chọn ít nhất một thuốc ở danh sách bên trái để phân tích.</div>';
+                return;
+            }
+            loadingEl.classList.remove('d-none');
+            try {
+                const resp = await fetch('/api/recommendations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-XSRF-TOKEN': getCsrfToken()
+                    },
+                    body: JSON.stringify({ selectedDrugs: selected, limit: 8 })
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    resultEl.innerHTML = '<div class="alert alert-danger small mb-0">' + escapeHtml(data.message || 'Không thể phân tích tổ hợp thuốc.') + '</div>';
+                    return;
+                }
+                let html = '<div class="mb-2">';
+                html += '<span class="badge badge-primary mr-1">' + escapeHtml(data.modelVersion) + '</span>';
+                html += '<span class="badge badge-info mr-1">' + escapeHtml(data.algorithmName) + '</span>';
+                if (data.validationF1At5 != null) {
+                    html += '<span class="badge badge-secondary">Val F1@5: ' + Number(data.validationF1At5).toFixed(4) + '</span>';
+                }
+                html += '</div>';
+                html += '<p class="small text-muted mb-2">' + escapeHtml(data.message) + '</p>';
+
+                if (data.recommendations && data.recommendations.length > 0) {
+                    html += '<div class="table-responsive"><table class="table table-sm table-bordered mb-0">';
+                    html += '<thead><tr><th>Thuốc đồng xuất hiện</th><th>Sup / Conf / Lift</th><th>Cảnh báo TWOSIDES</th></tr></thead><tbody>';
+                    for (const item of data.recommendations) {
+                        const warns = (item.interactionWarnings && item.interactionWarnings.length > 0)
+                            ? item.interactionWarnings.map(w => '<div class="text-danger"><i class="fas fa-exclamation-circle"></i> ' + escapeHtml(w) + '</div>').join('')
+                            : '<span class="text-muted">Chưa ghi nhận cờ mẫu</span>';
+                        html += '<tr>';
+                        html += '<td><strong>' + escapeHtml(item.drugName) + '</strong><div class="text-muted" style="font-size:11px">' + escapeHtml(item.matchedRule) + '</div></td>';
+                        html += '<td><div>Sup: ' + (item.support * 100).toFixed(1) + '%</div><div>Conf: ' + (item.confidence * 100).toFixed(1) + '% | Lift: ' + Number(item.lift).toFixed(2) + '</div></td>';
+                        html += '<td style="font-size:11px">' + warns + '</td>';
+                        html += '</tr>';
+                    }
+                    html += '</tbody></table></div>';
+                } else {
+                    html += '<div class="alert alert-light border small mb-0">Không tìm thấy luật đồng xuất hiện đạt ngưỡng cho tập thuốc vừa chọn.</div>';
+                }
+                resultEl.innerHTML = html;
+            } catch (err) {
+                resultEl.innerHTML = '<div class="alert alert-danger small mb-0">Lỗi kết nối dịch vụ phân tích: ' + escapeHtml(err.message) + '</div>';
+            } finally {
+                loadingEl.classList.add('d-none');
+            }
+        }
+
+        btnAnalyze.addEventListener('click', runAnalysis);
+        drugSelect.addEventListener('change', function () {
+            if (drugSelect.selectedOptions.length > 0) runAnalysis();
+        });
+        if (drugSelect.selectedOptions.length > 0) {
+            runAnalysis();
+        }
+    })();
+</script>
 </body>
 </html>

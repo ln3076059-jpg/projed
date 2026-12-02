@@ -10,10 +10,18 @@
             <div class="container-fluid">
                 <div class="d-sm-flex align-items-center justify-content-between mb-2">
                     <h1 class="h3 mb-0 text-gray-800">Quản lý Phiên bản &amp; Kích hoạt Mô hình</h1>
-                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/models/new}" class="btn btn-primary btn-icon-split btn-sm shadow-sm">
-                        <span class="icon text-white-50"><i class="fas fa-plus"></i></span>
-                        <span class="text">Đóng gói mô hình mới</span>
-                    </a>
+                    <div>
+                        <form sec:authorize="hasRole('ADMIN')" th:action="@{/models/rollback}" method="post" class="d-inline mr-1"
+                              onsubmit="return confirm('Rollback về mô hình đã duyệt trước đó?');">
+                            <button type="submit" class="btn btn-outline-warning btn-sm shadow-sm">
+                                <i class="fas fa-undo mr-1"></i> Rollback mô hình trước
+                            </button>
+                        </form>
+                        <a sec:authorize="hasRole('ADMIN')" th:href="@{/models/new}" class="btn btn-primary btn-icon-split btn-sm shadow-sm">
+                            <span class="icon text-white-50"><i class="fas fa-plus"></i></span>
+                            <span class="text">Đóng gói mô hình mới</span>
+                        </a>
+                    </div>
                 </div>
                 <p class="mb-4 text-gray-600 small">Chọn phiên bản mô hình tốt nhất dựa trên kết quả Validation để phục vụ tra cứu tổ hợp thuốc.</p>
 
@@ -56,11 +64,14 @@
                                         <div class="small text-muted" th:text="'Val: ' + ${m.validationF1At5 != null ? #numbers.formatDecimal(m.validationF1At5, 1, 4) : '-'} + ' | Test: ' + ${m.testF1At5 != null ? #numbers.formatDecimal(m.testF1At5, 1, 4) : '-'}"></div>
                                     </td>
                                     <td>
-                                        <span th:if="${m.isActive}" class="badge badge-success px-2 py-1">ĐANG HOẠT ĐỘNG</span>
-                                        <span th:unless="${m.isActive}" class="badge badge-secondary px-2 py-1">Lưu trữ</span>
+                                        <span th:if="${m.isActive}" class="badge badge-success px-2 py-1">ACTIVE</span>
+                                        <span th:unless="${m.isActive}" class="badge badge-secondary px-2 py-1" th:text="${m.lifecycleStatus ?: 'DRAFT'}">DRAFT</span>
                                     </td>
                                     <td class="hdm-action-col">
                                         <a sec:authorize="hasRole('ADMIN')" th:href="@{/models/{id}/edit(id=${m.id})}" class="btn btn-warning btn-sm" title="Sửa"><i class="fas fa-edit"></i></a>
+                                        <form sec:authorize="hasRole('ADMIN')" th:if="${!m.isActive && m.approvedAt == null}" th:action="@{/models/{id}/approve(id=${m.id})}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-info btn-sm" title="Phê duyệt"><i class="fas fa-stamp"></i></button>
+                                        </form>
                                         <form sec:authorize="hasRole('ADMIN')" th:if="${!m.isActive}" th:action="@{/models/{id}/activate(id=${m.id})}" method="post" class="d-inline">
                                             <button type="submit" class="btn btn-success btn-sm" title="Kích hoạt"><i class="fas fa-check"></i></button>
                                         </form>

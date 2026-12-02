@@ -3,6 +3,7 @@ package com.hospital.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -54,6 +55,15 @@ public class GlobalExceptionHandler {
             return buildJsonError(HttpStatus.PAYLOAD_TOO_LARGE, msg);
         }
         model.addAttribute("errorMessage", msg);
+        return "error";
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public Object handleAccessDenied(AccessDeniedException ex, HttpServletRequest req, Model model) {
+        if (isApiRequest(req)) {
+            return buildJsonError(HttpStatus.FORBIDDEN, ex.getMessage());
+        }
+        model.addAttribute("errorMessage", ex.getMessage());
         return "error";
     }
 

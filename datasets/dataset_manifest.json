@@ -1,0 +1,71 @@
+{
+  "manifest_version": "1.0.0",
+  "verified_at": "2026-12-03T00:01:15+07:00",
+  "dataset_name": "MIMIC-III Clinical Database Demo",
+  "version": "1.4",
+  "official_source_url": "https://physionet.org/content/mimiciii-demo/1.4/",
+  "primary_citation": "Johnson, A. E. W., Pollard, T. J., Shen, L., Lehman, L. H., Feng, M., Ghassemi, M., & Moody, B. (2016). MIMIC-III, a freely accessible critical care database. Scientific Data, 3, 160035.",
+  "license": {
+    "name": "Open Database License (ODbL) v1.0",
+    "url": "https://opendatacommons.org/licenses/odbl/1.0/",
+    "is_public_demo": true,
+    "restricted_credentialed_data_included": false
+  },
+  "scope_and_limitations": {
+    "total_patients_in_patients_table": 100,
+    "total_admissions_in_admissions_table": 129,
+    "patients_with_prescriptions": 94,
+    "admissions_with_prescriptions": 122,
+    "patients_without_prescriptions": 6,
+    "admissions_without_prescriptions": 7,
+    "total_prescription_rows": 10398,
+    "clinical_caveat": "Demo subset comprises only 100 de-identified ICU patients (122 admissions with prescription orders). Statistical rules reflect historical co-occurrence in this demo cohort only and cannot establish clinical efficacy, dosage, or safety."
+  },
+  "files": [
+    {
+      "file_name": "ADMISSIONS.csv",
+      "relative_path": "datasets/raw/ADMISSIONS.csv",
+      "size_bytes": 26823,
+      "line_count_including_header": 130,
+      "data_rows": 129,
+      "sha256": "487e0b87cc81472cc2eb9ee911b3493c39e15d32e8230cec559907060c009b1c",
+      "role": "Admission metadata (SUBJECT_ID, HADM_ID, ADMITTIME, DISCHTIME, DIAGNOSIS)"
+    },
+    {
+      "file_name": "D_ICD_DIAGNOSES.csv",
+      "relative_path": "datasets/raw/D_ICD_DIAGNOSES.csv",
+      "size_bytes": 1313178,
+      "line_count_including_header": 14568,
+      "data_rows": 14567,
+      "sha256": "12c0b0b4b814557c018a630fff42521ed65c8b7491268e70f85cc246f0f27c9e",
+      "role": "ICD-9 diagnosis dictionary (ICD9_CODE, SHORT_TITLE, LONG_TITLE)"
+    },
+    {
+      "file_name": "DIAGNOSES_ICD.csv",
+      "relative_path": "datasets/raw/DIAGNOSES_ICD.csv",
+      "size_bytes": 48997,
+      "line_count_including_header": 1762,
+      "data_rows": 1761,
+      "sha256": "74dc979906bc2172f0cf025271dcd44c7cd52506b297e4b36e63dd40dce923da",
+      "role": "Patient admission ICD-9 diagnosis records (SUBJECT_ID, HADM_ID, SEQ_NUM, ICD9_CODE)"
+    },
+    {
+      "file_name": "PATIENTS.csv",
+      "relative_path": "datasets/raw/PATIENTS.csv",
+      "size_bytes": 8605,
+      "line_count_including_header": 101,
+      "data_rows": 100,
+      "sha256": "f65803a46bcb88127574bfd0b70d78d4123783d05bb411e70d4c9629edd7b703",
+      "role": "De-identified patient demographics (SUBJECT_ID, GENDER, DOB, DOD)"
+    },
+    {
+      "file_name": "PRESCRIPTIONS.csv",
+      "relative_path": "datasets/raw/PRESCRIPTIONS.csv",
+      "size_bytes": 1667845,
+      "line_count_including_header": 10399,
+      "data_rows": 10398,
+      "sha256": "053a015f55044550e4536def11df04432490c4a5ca3e1f380c30ac7e17f33fd3",
+      "role": "Primary prescription order records used for transaction construction and association mining"
+    }
+  ]
+}
