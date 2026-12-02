@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tổng quan')}">
+</head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/rules')}"></nav>
+
+            <div class="container-fluid">
+                <!-- Page Heading -->
+                <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <h1 class="h3 mb-0 text-gray-800">Tổng quan Hệ thống Khai phá Tổ hợp Thuốc</h1>
+                    <a th:href="@{/recommendations}" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+                        <i class="fas fa-search-plus fa-sm text-white-50 mr-1"></i> Phân tích tổ hợp thuốc
+                    </a>
+                </div>
+
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+
+                <!-- Row 1: 4 KPI Cards (SB Admin 2 border-left cards) -->
+                <div class="row">
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card border-left-primary shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Dữ liệu gốc (MIMIC-III)</div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${#numbers.formatInteger(totalRawRecords, 1, 'COMMA')}">0</div>
+                                    </div>
+                                    <div class="col-auto"><i class="fas fa-database fa-2x text-gray-300"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card border-left-success shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Thuốc chuẩn hóa</div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${#numbers.formatInteger(totalDrugs, 1, 'COMMA')}">0</div>
+                                    </div>
+                                    <div class="col-auto"><i class="fas fa-capsules fa-2x text-gray-300"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card border-left-info shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Tập giao dịch khai phá</div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${#numbers.formatInteger(totalTransactions, 1, 'COMMA')}">0</div>
+                                    </div>
+                                    <div class="col-auto"><i class="fas fa-shopping-basket fa-2x text-gray-300"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="card border-left-warning shadow h-100 py-2">
+                            <div class="card-body">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Luật kết hợp đã lưu</div>
+                                        <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${#numbers.formatInteger(totalRules, 1, 'COMMA')}">0</div>
+                                    </div>
+                                    <div class="col-auto"><i class="fas fa-project-diagram fa-2x text-gray-300"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: Main Bar Chart (8 cols) + Active Model Card (4 cols) -->
+                <div class="row">
+                    <div class="col-xl-8 col-lg-7">
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                <h6 class="m-0 font-weight-bold text-primary">Top 10 thuốc phổ biến nhất (Dữ liệu thật)</h6>
+                                <a th:href="@{/eda}" class="small font-weight-bold">Xem chi tiết EDA &rarr;</a>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-bar-hdm">
+                                    <canvas id="topDrugsChart"></canvas>
+                                </div>
+                                <div th:if="${#lists.isEmpty(topDrugs)}" class="text-muted small mt-2">
+                                    Chưa có dữ liệu tiền xử lý. Hãy vào mục Quản lý Dataset &rarr; Tiền xử lý dữ liệu.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-4 col-lg-5">
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Trạng thái Mô hình Kích hoạt</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <div class="text-xs font-weight-bold text-uppercase text-muted">Phiên bản đang hoạt động</div>
+                                    <div class="h6 font-weight-bold text-success mt-1" th:text="${activeModelName}">Chưa kích hoạt</div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="text-xs font-weight-bold text-uppercase text-muted">Thuật toán được chọn</div>
+                                    <span class="badge badge-primary px-2 py-1 mt-1" th:text="${activeAlgorithm}">Chưa chọn</span>
+                                </div>
+                                <div class="mb-4">
+                                    <div class="text-xs font-weight-bold text-uppercase text-muted">Số lượt tra cứu tổ hợp thuốc</div>
+                                    <div class="h5 font-weight-bold text-gray-800 mt-1" th:text="${totalQueries}">0</div>
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <a th:href="@{/models}" class="btn btn-sm btn-outline-primary">Quản lý mô hình</a>
+                                    <a th:href="@{/compare}" class="btn btn-sm btn-outline-info">So sánh thuật toán</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 3: Performance Chart + CRISP-DM Summary -->
+                <div class="row">
+                    <div class="col-lg-7 mb-4">
+                        <div class="card shadow mb-4 h-100">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Hiệu năng thực thi gần đây (ms)</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-bar">
+                                    <canvas id="perfChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5 mb-4">
+                        <div class="card shadow mb-4 h-100">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Tiến trình Pipeline CRISP-DM</h6>
+                            </div>
+                            <div class="card-body">
+                                <h4 class="small font-weight-bold">1. Business &amp; Data Understanding (MIMIC-III) <span class="float-right">100%</span></h4>
+                                <div class="progress mb-3"><div class="progress-bar bg-primary" style="width:100%"></div></div>
+                                <h4 class="small font-weight-bold">2. Data Preparation &amp; Patient Split <span class="float-right">100%</span></h4>
+                                <div class="progress mb-3"><div class="progress-bar bg-info" style="width:100%"></div></div>
+                                <h4 class="small font-weight-bold">3. Modeling (Apriori &amp; FP-Growth) <span class="float-right">100%</span></h4>
+                                <div class="progress mb-3"><div class="progress-bar bg-warning" style="width:100%"></div></div>
+                                <h4 class="small font-weight-bold">4. Evaluation (Validation &amp; Test) <span class="float-right">100%</span></h4>
+                                <div class="progress mb-3"><div class="progress-bar bg-success" style="width:100%"></div></div>
+                                <h4 class="small font-weight-bold">5. Deployment &amp; Drug Combination Lookup <span class="float-right">Hoạt động</span></h4>
+                                <div class="progress"><div class="progress-bar bg-success" style="width:100%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+<script th:inline="javascript">
+    const topDrugs = /*[[${topDrugs}]]*/ [];
+    if (topDrugs && topDrugs.length > 0) {
+        new Chart(document.getElementById('topDrugsChart'), {
+            type: 'horizontalBar',
+            data: {
+                labels: topDrugs.map(d => d.canonicalName),
+                datasets: [{
+                    label: 'Số lượt kê đơn',
+                    data: topDrugs.map(d => d.occurrenceCount),
+                    backgroundColor: '#4e73df',
+                    hoverBackgroundColor: '#2e59d9',
+                    borderColor: '#4e73df'
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                legend: { display: false },
+                scales: {
+                    xAxes: [{ ticks: { beginAtZero: true }, gridLines: { color: "rgb(234, 236, 244)", drawBorder: false } }],
+                    yAxes: [{ gridLines: { display: false, drawBorder: false } }]
+                }
+            }
+        });
+    }
+
+    const runs = /*[[${recentRuns}]]*/ [];
+    if (runs && runs.length > 0) {
+        new Chart(document.getElementById('perfChart'), {
+            type: 'bar',
+            data: {
+                labels: runs.map(r => r.algorithmName + ' #' + r.id),
+                datasets: [{
+                    label: 'Thời gian (ms)',
+                    data: runs.map(r => r.executionTimeMs),
+                    backgroundColor: runs.map(r => r.algorithmName === 'APRIORI' ? '#4e73df' : '#1cc88a')
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                legend: { display: false },
+                scales: {
+                    yAxes: [{ ticks: { beginAtZero: true }, gridLines: { color: "rgb(234, 236, 244)", drawBorder: false } }],
+                    xAxes: [{ gridLines: { display: false, drawBorder: false } }]
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

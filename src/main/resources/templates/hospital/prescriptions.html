@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đơn thuốc minh họa')}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/prescriptions')}"></nav>
+            <div class="container-fluid">
+                <div class="d-sm-flex align-items-center justify-content-between mb-2">
+                    <h1 class="h3 mb-0 text-gray-800">Đơn thuốc Minh họa</h1>
+                    <div>
+                        <a th:href="@{/recommendations}" class="btn btn-success btn-icon-split btn-sm shadow-sm mr-2">
+                            <span class="icon text-white-50"><i class="fas fa-search-plus"></i></span>
+                            <span class="text">Phân tích tổ hợp thuốc</span>
+                        </a>
+                        <a th:href="@{/prescriptions/new}" class="btn btn-primary btn-icon-split btn-sm shadow-sm">
+                            <span class="icon text-white-50"><i class="fas fa-plus"></i></span>
+                            <span class="text">Lập đơn thuốc</span>
+                        </a>
+                    </div>
+                </div>
+                <p class="mb-4 text-gray-600 small">Quản lý đơn thuốc minh họa và chuyển sang tra cứu các thuốc thường xuất hiện cùng nhau.</p>
+
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center">
+                        <h6 class="m-0 font-weight-bold text-primary">Bảng Danh sách Đơn thuốc (5 cột)</h6>
+                        <form method="get" th:action="@{/prescriptions}" class="form-inline mt-2 mt-md-0">
+                            <div class="input-group input-group-sm">
+                                <input type="text" name="q" th:value="${q}" class="form-control bg-light border-1 small"
+                                       placeholder="Tìm mã đơn, tên bệnh nhân...">
+                                <div class="input-group-append">
+                                    <button class="btn btn-primary" type="submit"><i class="fas fa-search fa-sm"></i></button>
+                                    <a th:if="${q != null && !q.isEmpty()}" th:href="@{/prescriptions}" class="btn btn-secondary"><i class="fas fa-times fa-sm"></i></a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered hdm-datatable" width="100%" cellspacing="0">
+                                <thead>
+                                <tr>
+                                    <th>Mã đơn</th>
+                                    <th>Bệnh nhân / Đợt ĐT</th>
+                                    <th>Danh sách thuốc trong đơn</th>
+                                    <th>Trạng thái &amp; Ngày kê</th>
+                                    <th class="hdm-action-col">Chức năng</th>
+                                </tr>
+                                </thead>
+                                <tfoot>
+                                <tr>
+                                    <th>Mã đơn</th>
+                                    <th>Bệnh nhân / Đợt ĐT</th>
+                                    <th>Danh sách thuốc trong đơn</th>
+                                    <th>Trạng thái &amp; Ngày kê</th>
+                                    <th class="hdm-action-col">Chức năng</th>
+                                </tr>
+                                </tfoot>
+                                <tbody>
+                                <tr th:each="p : ${prescriptions}">
+                                    <td><span class="font-weight-bold text-primary" th:text="${p.prescriptionCode}"></span></td>
+                                    <td>
+                                        <div class="font-weight-bold text-gray-800" th:text="${p.patient.fullName}"></div>
+                                        <div class="small text-muted" th:text="${p.admission.admissionCode}"></div>
+                                    </td>
+                                    <td>
+                                        <span th:each="dt : ${p.details}" class="badge badge-info mr-1 mb-1" th:text="${dt.drug.drugName}"></span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-success" th:text="${p.status}"></span>
+                                        <div class="small text-muted" th:text="${#temporals.format(p.prescribedAt, 'dd/MM/yyyy HH:mm')}"></div>
+                                    </td>
+                                    <td class="hdm-action-col">
+                                        <a th:href="@{/prescriptions/{id}/edit(id=${p.id})}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i> Sửa</a>
+                                        <form th:action="@{/prescriptions/{id}/delete(id=${p.id})}" method="post" class="d-inline"
+                                              onsubmit="return confirm('Xóa đơn thuốc minh họa này?');">
+                                            <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i> Xóa</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+</body>
+</html>

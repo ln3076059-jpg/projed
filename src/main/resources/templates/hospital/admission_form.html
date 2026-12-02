@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Cập nhật hồ sơ điều trị' : 'Tạo hồ sơ điều trị')}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/admissions')}"></nav>
+            <div class="container-fluid">
+                <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <h1 class="h3 mb-0 text-gray-800" th:text="${isEdit ? 'Cập nhật Hồ sơ Điều trị' : 'Tạo mới Đợt Điều trị Minh họa'}"></h1>
+                    <a th:href="@{/admissions}" class="btn btn-secondary btn-sm btn-icon-split">
+                        <span class="icon text-white-50"><i class="fas fa-arrow-left"></i></span>
+                        <span class="text">Quay lại danh sách</span>
+                    </a>
+                </div>
+
+                <div class="card shadow mb-4" style="max-width: 780px;">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Thông tin Nhập viện / Khoa điều trị</h6>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/admissions/save}" method="post">
+                            <input type="hidden" name="id" th:value="${admission.id}">
+                            <div class="form-row">
+                                <div class="form-group col-md-4">
+                                    <label class="font-weight-bold small text-gray-700">Mã đợt điều trị <span class="text-danger">*</span></label>
+                                    <input type="text" name="admissionCode" th:value="${admission.admissionCode}" class="form-control" placeholder="NV-DEMO-004" required>
+                                </div>
+                                <div class="form-group col-md-8">
+                                    <label class="font-weight-bold small text-gray-700">Bệnh nhân <span class="text-danger">*</span></label>
+                                    <select name="patientId" class="form-control" required>
+                                        <option th:each="p : ${patients}" th:value="${p.id}"
+                                                th:selected="${admission.patient != null && admission.patient.id == p.id}"
+                                                th:text="${p.patientCode + ' - ' + p.fullName}"></option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group col-md-8">
+                                    <label class="font-weight-bold small text-gray-700">Khoa điều trị <span class="text-danger">*</span></label>
+                                    <input type="text" name="department" th:value="${admission.department ?: 'Khoa Nội Tổng hợp'}" class="form-control" required>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label class="font-weight-bold small text-gray-700">Trạng thái</label>
+                                    <select name="status" class="form-control">
+                                        <option value="ACTIVE" th:selected="${admission.status == 'ACTIVE'}">ACTIVE (Đang điều trị)</option>
+                                        <option value="DISCHARGED" th:selected="${admission.status == 'DISCHARGED'}">DISCHARGED (Đã xuất viện)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="font-weight-bold small text-gray-700">Ghi chú chuyên môn (Minh họa)</label>
+                                <textarea name="notes" rows="3" th:text="${admission.notes}" class="form-control"></textarea>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-end">
+                                <a th:href="@{/admissions}" class="btn btn-light border mr-2">Hủy bỏ</a>
+                                <button type="submit" class="btn btn-primary btn-icon-split">
+                                    <span class="icon text-white-50"><i class="fas fa-save"></i></span>
+                                    <span class="text" th:text="${isEdit ? 'Lưu cập nhật' : 'Tạo hồ sơ'}">Lưu</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+</body>
+</html>

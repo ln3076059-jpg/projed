@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Khai phá ' + ${algorithm})}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar(${algorithm == 'APRIORI' ? '/mining/apriori' : '/mining/fpgrowth'})}"></nav>
+            <div class="container-fluid">
+                <h1 class="h3 mb-2 text-gray-800" th:text="'Khai phá Luật Kết hợp - Thuật toán ' + ${algorithm}"></h1>
+                <p class="mb-4 text-gray-600 small" th:text="${algorithm == 'APRIORI' ? 'Apriori (Agrawal & Srikant, 1994): Sinh tập ứng viên theo tầng và cắt tỉa theo tính chất đóng xuôi.' : 'FP-Growth (Han, Pei & Yin, 2000): Nén dữ liệu trên cây FP-Tree và khai phá Conditional Pattern Base không cần sinh ứng viên.'}"></p>
+
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+
+                <div class="row">
+                    <div class="col-lg-4 mb-4" sec:authorize="hasRole('ADMIN')">
+                        <div class="card shadow">
+                            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Thiết lập Tham số</h6></div>
+                            <div class="card-body">
+                                <form th:action="@{/mining/execute}" method="post">
+                                    <input type="hidden" name="algorithm" th:value="${algorithm}">
+                                    <div class="form-group">
+                                        <label class="font-weight-bold small">Dataset</label>
+                                        <select name="datasetId" class="form-control" required>
+                                            <option th:each="ds : ${datasets}" th:value="${ds.id}" th:text="${ds.name}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col-md-6">
+                                            <label class="font-weight-bold small">Giao dịch</label>
+                                            <select name="transactionMethod" class="form-control">
+                                                <option value="ADMISSION">ADMISSION</option>
+                                                <option value="TEMPORAL">TEMPORAL</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-md-6">
+                                            <label class="font-weight-bold small">Tập dữ liệu</label>
+                                            <select name="splitScope" class="form-control">
+                                                <option value="TRAIN">TRAIN</option>
+                                                <option value="ALL">ALL</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col-md-6">
+                                            <label class="font-weight-bold small">MinSupport</label>
+                                            <input type="number" step="0.01" min="0.01" max="1" name="minSupport" value="0.20" class="form-control" required>
+                                        </div>
+                                        <div class="form-group col-md-6">
+                                            <label class="font-weight-bold small">MinConfidence</label>
+                                            <input type="number" step="0.05" min="0.05" max="1" name="minConfidence" value="0.60" class="form-control" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col-md-4"><label class="font-weight-bold small">MinLift</label><input type="number" step="0.1" name="minLift" value="1.2" class="form-control" required></div>
+                                        <div class="form-group col-md-4"><label class="font-weight-bold small">MinCount</label><input type="number" min="1" name="minSupportCount" value="3" class="form-control" required></div>
+                                        <div class="form-group col-md-4"><label class="font-weight-bold small">MaxSize</label><input type="number" min="2" max="5" name="maxItemsetSize" value="3" class="form-control" required></div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-block font-weight-bold">
+                                        <i class="fas fa-play mr-1"></i> Chạy <span th:text="${algorithm}"></span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-8 mb-4">
+                        <div class="card shadow">
+                            <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center">
+                                <h6 class="m-0 font-weight-bold text-primary">Lịch sử Thực nghiệm (5 cột)</h6>
+                                <form method="get" th:action="@{${algorithm == 'APRIORI' ? '/mining/apriori' : '/mining/fpgrowth'}}" class="form-inline">
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" name="q" th:value="${q}" class="form-control bg-light" placeholder="Tìm mã chạy, phương pháp...">
+                                        <div class="input-group-append"><button class="btn btn-primary" type="submit"><i class="fas fa-search"></i></button></div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered hdm-datatable" width="100%" cellspacing="0">
+                                        <thead>
+                                        <tr><th>Mã chạy</th><th>Tham số &amp; Giao dịch</th><th>Kết quả (Itemset / Luật)</th><th>Hiệu năng (ms / KB)</th><th class="hdm-action-col">Chức năng</th></tr>
+                                        </thead>
+                                        <tfoot>
+                                        <tr><th>Mã chạy</th><th>Tham số &amp; Giao dịch</th><th>Kết quả (Itemset / Luật)</th><th>Hiệu năng (ms / KB)</th><th class="hdm-action-col">Chức năng</th></tr>
+                                        </tfoot>
+                                        <tbody>
+                                        <tr th:each="r : ${runs}">
+                                            <td class="font-weight-bold text-primary" th:text="${r.runCode}"></td>
+                                            <td>
+                                                <div th:text="'Sup=' + ${r.minSupport} + ', Conf=' + ${r.minConfidence} + ', Lift=' + ${r.minLift}"></div>
+                                                <small class="text-muted" th:text="${r.transactionMethod + ' (' + r.splitScope + ', N=' + r.totalTransactions + ')'}"></small>
+                                            </td>
+                                            <td>
+                                                <strong class="text-success" th:text="${r.ruleCount}"></strong> luật
+                                                <div class="small text-muted" th:text="${r.frequentItemsetCount + ' tập phổ biến'}"></div>
+                                            </td>
+                                            <td>
+                                                <strong th:text="${r.executionTimeMs + ' ms'}"></strong>
+                                                <div class="small text-muted" th:text="${(r.memoryUsedBytes / 1024) + ' KB'}"></div>
+                                            </td>
+                                            <td class="hdm-action-col">
+                                                <a th:href="@{/rules(runId=${r.id})}" class="btn btn-info btn-sm" title="Xem luật"><i class="fas fa-list"></i></a>
+                                                <a th:href="@{/evaluation(runId=${r.id})}" class="btn btn-success btn-sm" title="Đánh giá"><i class="fas fa-check"></i></a>
+                                                <form sec:authorize="hasRole('ADMIN')" th:action="@{/mining/runs/{id}/delete(id=${r.id})}" method="post" class="d-inline"
+                                                      onsubmit="return confirm('Xóa lần chạy thực nghiệm này?');">
+                                                    <button type="submit" class="btn btn-danger btn-sm" title="Xóa"><i class="fas fa-trash"></i></button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+</body>
+</html>

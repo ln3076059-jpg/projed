@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý danh mục thuốc')}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/drugs')}"></nav>
+            <div class="container-fluid">
+                <div class="d-sm-flex align-items-center justify-content-between mb-2">
+                    <h1 class="h3 mb-0 text-gray-800">Danh mục Thuốc Điều trị</h1>
+                    <a th:href="@{/drugs/new}" class="btn btn-primary btn-icon-split btn-sm shadow-sm">
+                        <span class="icon text-white-50"><i class="fas fa-plus"></i></span>
+                        <span class="text">Thêm thuốc mới</span>
+                    </a>
+                </div>
+                <p class="mb-4 text-gray-600 small">
+                    Quản lý tên hiển thị, hoạt chất chuẩn hóa (Generic) đồng bộ với tập luật khai phá MIMIC-III và đường dùng.
+                </p>
+
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center">
+                        <h6 class="m-0 font-weight-bold text-primary">Bảng Danh mục Thuốc (5 cột)</h6>
+                        <form method="get" th:action="@{/drugs}" class="form-inline mt-2 mt-md-0">
+                            <div class="input-group input-group-sm">
+                                <input type="text" name="q" th:value="${q}" class="form-control bg-light border-1 small"
+                                       placeholder="Tìm mã, tên thuốc, generic...">
+                                <div class="input-group-append">
+                                    <button class="btn btn-primary" type="submit"><i class="fas fa-search fa-sm"></i></button>
+                                    <a th:if="${q != null && !q.isEmpty()}" th:href="@{/drugs}" class="btn btn-secondary"><i class="fas fa-times fa-sm"></i></a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered hdm-datatable" width="100%" cellspacing="0">
+                                <thead>
+                                <tr>
+                                    <th>Mã thuốc</th>
+                                    <th>Tên thuốc</th>
+                                    <th>Tên hoạt chất chuẩn (Generic)</th>
+                                    <th>Đường dùng / Đơn vị</th>
+                                    <th class="hdm-action-col">Chức năng</th>
+                                </tr>
+                                </thead>
+                                <tfoot>
+                                <tr>
+                                    <th>Mã thuốc</th>
+                                    <th>Tên thuốc</th>
+                                    <th>Tên hoạt chất chuẩn (Generic)</th>
+                                    <th>Đường dùng / Đơn vị</th>
+                                    <th class="hdm-action-col">Chức năng</th>
+                                </tr>
+                                </tfoot>
+                                <tbody>
+                                <tr th:each="d : ${drugs}">
+                                    <td><span class="font-weight-bold text-primary" th:text="${d.drugCode}"></span></td>
+                                    <td class="font-weight-bold text-gray-800" th:text="${d.drugName}"></td>
+                                    <td><span class="badge badge-info px-2 py-1" th:text="${d.genericName}"></span></td>
+                                    <td>
+                                        <span th:text="${d.route ?: '-'}"></span>
+                                        <span class="text-muted small" th:if="${d.unit != null}" th:text="'(' + ${d.unit} + ')'"></span>
+                                    </td>
+                                    <td class="hdm-action-col">
+                                        <a th:href="@{/drugs/{id}/edit(id=${d.id})}" class="btn btn-warning btn-sm" title="Sửa / Xem tín hiệu">
+                                            <i class="fas fa-edit"></i> Sửa
+                                        </a>
+                                        <form th:action="@{/drugs/{id}/delete(id=${d.id})}" method="post" class="d-inline"
+                                              onsubmit="return confirm('Xóa thuốc này khỏi danh mục?');">
+                                            <button type="submit" class="btn btn-danger btn-sm" title="Xóa">
+                                                <i class="fas fa-trash"></i> Xóa
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+</body>
+</html>

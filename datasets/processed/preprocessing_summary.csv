@@ -1,0 +1,12 @@
+metric,value
+dataset_id,1
+total_raw_rows,10398
+valid_rows,6957
+removed_rows,3441
+duplicate_rows,792
+missing_drug_rows,0
+missing_hadm_rows,0
+invalid_date_rows,32
+iv_base_carrier_fluid_rows,2617
+unique_standardized_drugs,540
+total_transactions,122

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Phân tích dữ liệu EDA')}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/eda')}"></nav>
+            <div class="container-fluid">
+                <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <h1 class="h3 mb-0 text-gray-800">Phân tích Khám phá Dữ liệu (EDA)</h1>
+                    <form method="get" th:action="@{/eda}" class="form-inline">
+                        <select name="datasetId" class="form-control form-control-sm mr-2">
+                            <option th:each="ds : ${datasets}" th:value="${ds.id}" th:selected="${ds.id == selectedDatasetId}" th:text="${ds.name}"></option>
+                        </select>
+                        <select name="method" class="form-control form-control-sm mr-2">
+                            <option value="ADMISSION" th:selected="${selectedMethod == 'ADMISSION'}">Admission-based</option>
+                            <option value="TEMPORAL" th:selected="${selectedMethod == 'TEMPORAL'}">Temporal Window</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm">Phân tích</button>
+                    </form>
+                </div>
+
+                <div th:if="${eda != null}">
+                    <div class="row">
+                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-primary shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Dòng gốc</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.totalRawRows}">0</div></div></div></div>
+                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-success shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-success text-uppercase mb-1">Hợp lệ</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.validCleanedRows}">0</div></div></div></div>
+                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-danger shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Đã loại</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.removedRows}">0</div></div></div></div>
+                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-info shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-info text-uppercase mb-1">Bệnh nhân</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.uniquePatients}">0</div></div></div></div>
+                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-warning shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Đợt NV</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.uniqueAdmissions}">0</div></div></div></div>
+                        <div class="col-xl-2 col-md-4 mb-4"><div class="card border-left-dark shadow h-100 py-2"><div class="card-body"><div class="text-xs font-weight-bold text-dark text-uppercase mb-1">Thuốc chuẩn</div><div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${eda.uniqueStdDrugs}">0</div></div></div></div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Top 20 thuốc tần suất cao nhất</h6></div>
+                                <div class="card-body"><div style="height:360px;"><canvas id="edaTopDrugs"></canvas></div></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 mb-4">
+                            <div class="card shadow mb-4">
+                                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Phân bố độ dài giao dịch</h6></div>
+                                <div class="card-body"><div style="height:160px;"><canvas id="edaTxDist"></canvas></div></div>
+                            </div>
+                            <div class="card shadow">
+                                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-warning">Tỷ lệ thiếu dữ liệu theo cột (%)</h6></div>
+                                <div class="card-body"><div style="height:160px;"><canvas id="edaMissing"></canvas></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-7 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Heatmap đồng xuất hiện Top 10 thuốc</h6></div>
+                                <div class="card-body">
+                                    <div class="table-responsive" th:if="${!#lists.isEmpty(eda.heatmapLabels)}">
+                                        <table class="table table-bordered hdm-heatmap-table">
+                                            <thead>
+                                            <tr>
+                                                <th>Thuốc</th>
+                                                <th th:each="lbl : ${eda.heatmapLabels}" th:text="${#strings.abbreviate(lbl, 11)}"></th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            <tr th:each="row, stat : ${eda.heatmapMatrix}">
+                                                <th class="text-left" th:text="${#strings.abbreviate(eda.heatmapLabels[stat.index], 15)}"></th>
+                                                <td th:each="cell : ${row}" th:text="${cell}"
+                                                    th:style="'background-color: rgba(78, 115, 223, ' + ${T(java.lang.Math).min(0.8, cell / 65.0)} + ');'"></td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Top nhóm chẩn đoán ICD-9</h6></div>
+                                <div class="card-body">
+                                    <table class="table table-sm table-bordered">
+                                        <thead><tr><th>Mã &amp; Tên chẩn đoán ICD-9</th><th>Số lượt</th></tr></thead>
+                                        <tbody>
+                                        <tr th:each="d : ${eda.topDiagnoses}">
+                                            <td th:text="${d.name}"></td>
+                                            <td class="font-weight-bold text-primary" th:text="${d.count}"></td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+<script th:inline="javascript" th:if="${eda != null}">
+    const topDrugs = /*[[${eda.topDrugs}]]*/ [];
+    new Chart(document.getElementById('edaTopDrugs'), {
+        type: 'horizontalBar',
+        data: { labels: topDrugs.map(x => x.name), datasets: [{ label: 'Số lượt', data: topDrugs.map(x => x.count), backgroundColor: '#4e73df' }] },
+        options: { maintainAspectRatio: false, legend: { display: false }, scales: { xAxes: [{ ticks: { beginAtZero: true } }] } }
+    });
+
+    const txDist = /*[[${eda.transactionLengthDist}]]*/ [];
+    new Chart(document.getElementById('edaTxDist'), {
+        type: 'bar',
+        data: { labels: txDist.map(x => x.name), datasets: [{ label: 'Số giao dịch', data: txDist.map(x => x.count), backgroundColor: '#1cc88a' }] },
+        options: { maintainAspectRatio: false, legend: { display: false }, scales: { yAxes: [{ ticks: { beginAtZero: true } }] } }
+    });
+
+    const missingMap = /*[[${eda.missingRatesPercent}]]*/ {};
+    new Chart(document.getElementById('edaMissing'), {
+        type: 'bar',
+        data: { labels: Object.keys(missingMap), datasets: [{ label: 'Thiếu (%)', data: Object.values(missingMap), backgroundColor: '#f6c23e' }] },
+        options: { maintainAspectRatio: false, legend: { display: false }, scales: { yAxes: [{ ticks: { beginAtZero: true } }] } }
+    });
+</script>
+</body>
+</html>

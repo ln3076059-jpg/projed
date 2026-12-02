@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Sửa đơn thuốc' : 'Lập đơn thuốc mới')}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/prescriptions')}"></nav>
+            <div class="container-fluid">
+                <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <h1 class="h3 mb-0 text-gray-800" th:text="${isEdit ? 'Cập nhật Đơn thuốc Minh họa' : 'Lập Đơn thuốc Minh họa Mới'}"></h1>
+                    <a th:href="@{/prescriptions}" class="btn btn-secondary btn-sm btn-icon-split">
+                        <span class="icon text-white-50"><i class="fas fa-arrow-left"></i></span>
+                        <span class="text">Quay lại danh sách</span>
+                    </a>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Chi tiết Đơn thuốc Minh họa</h6>
+                            </div>
+                            <div class="card-body">
+                                <form th:action="@{/prescriptions/save}" method="post">
+                                    <input type="hidden" name="id" th:value="${prescription.id}">
+                                    <div class="form-row">
+                                        <div class="form-group col-md-8">
+                                            <label class="font-weight-bold small text-gray-700">Đợt điều trị <span class="text-danger">*</span></label>
+                                            <select name="admissionId" class="form-control" required>
+                                                <option th:each="a : ${admissions}" th:value="${a.id}"
+                                                        th:selected="${prescription.admission != null && prescription.admission.id == a.id}"
+                                                        th:text="${a.admissionCode + ' - ' + a.patient.fullName + ' (' + a.department + ')'}"></option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            <label class="font-weight-bold small text-gray-700">Trạng thái</label>
+                                            <select name="status" class="form-control">
+                                                <option value="SAVED" th:selected="${prescription.status == 'SAVED'}">SAVED</option>
+                                                <option value="DRAFT" th:selected="${prescription.status == 'DRAFT'}">DRAFT</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="font-weight-bold small text-gray-700">Chọn các thuốc trong đơn (Giữ Ctrl để chọn nhiều) <span class="text-danger">*</span></label>
+                                        <select name="drugIds" class="form-control" multiple size="8" required>
+                                            <option th:each="d : ${drugs}" th:value="${d.id}"
+                                                    th:selected="${#lists.contains(selectedDrugIds, d.id)}"
+                                                    th:text="${d.drugName + ' [' + d.genericName + ']'}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="font-weight-bold small text-gray-700">Ghi chú đơn thuốc</label>
+                                        <input type="text" name="notes" th:value="${prescription.notes}" class="form-control" placeholder="Ghi chú minh họa">
+                                    </div>
+                                    <hr>
+                                    <div class="d-flex justify-content-end">
+                                        <a th:href="@{/prescriptions}" class="btn btn-light border mr-2">Hủy bỏ</a>
+                                        <button type="submit" class="btn btn-primary btn-icon-split">
+                                            <span class="icon text-white-50"><i class="fas fa-save"></i></span>
+                                            <span class="text" th:text="${isEdit ? 'Cập nhật đơn thuốc' : 'Lưu đơn thuốc'}">Lưu</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="card border-left-success shadow mb-4">
+                            <div class="card-body">
+                                <h6 class="font-weight-bold text-success"><i class="fas fa-lightbulb mr-1"></i> Gợi ý đối chiếu</h6>
+                                <p class="small text-gray-700">
+                                    Sau khi lưu đơn thuốc minh họa, bạn có thể chuyển sang màn hình <strong>Phân tích tổ hợp thuốc</strong> để tra cứu các thuốc thường đồng xuất hiện trong dữ liệu MIMIC-III.
+                                </p>
+                                <a th:href="@{/recommendations}" class="btn btn-success btn-sm btn-block">Mở Phân tích tổ hợp thuốc</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+</body>
+</html>

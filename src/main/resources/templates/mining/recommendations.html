@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Phân tích tổ hợp thuốc')}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/recommendations')}"></nav>
+            <div class="container-fluid">
+                <h1 class="h3 mb-2 text-gray-800">Phân tích Tổ hợp Thuốc &amp; Tra cứu Luật Đồng xuất hiện</h1>
+                <p class="mb-3 text-gray-600 small">Tra cứu các thuốc thường được ghi nhận đồng xuất hiện trong dữ liệu kê đơn lịch sử MIMIC-III.</p>
+
+                <div class="card hdm-disclaimer-box shadow-sm mb-4">
+                    <div class="card-body py-2 px-3 small">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        <strong>Giới hạn lâm sàng:</strong> Hệ thống chỉ cung cấp thống kê đồng xuất hiện lịch sử; <strong>không tự động kê đơn</strong>, <strong>không hiển thị Confidence như xác suất điều trị thành công</strong> và <strong>việc không có cảnh báo bất lợi không đồng nghĩa an toàn</strong>.
+                    </div>
+                </div>
+
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+
+                <div class="row">
+                    <div class="col-lg-4 mb-4">
+                        <div class="card shadow">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Chọn Tập Thuốc Đầu vào</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="small text-muted mb-3">
+                                    Mô hình hoạt động:
+                                    <span class="badge badge-success" th:text="${activeModel != null ? activeModel.versionCode : 'Chưa kích hoạt'}"></span>
+                                </div>
+                                <div class="form-group mb-2">
+                                    <input type="text" id="drugFilterInput" class="form-control form-control-sm" placeholder="Lọc nhanh tên thuốc...">
+                                </div>
+                                <form th:action="@{/recommendations/analyze}" method="post">
+                                    <div class="form-group">
+                                        <label class="small font-weight-bold text-gray-700">Danh mục thuốc chuẩn hóa (Giữ Ctrl để chọn nhiều):</label>
+                                        <select id="drugSelectBox" name="selectedDrugs" class="form-control" multiple size="12" required>
+                                            <option th:each="d : ${availableDrugs}" th:value="${d.drugCode}"
+                                                    th:selected="${selectedDrugsInput != null && #lists.contains(selectedDrugsInput, d.drugCode)}"
+                                                    th:text="${d.canonicalName + ' (' + d.drugCode + ' - ' + d.occurrenceCount + ')'}"></option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-block font-weight-bold" th:disabled="${activeModel == null}">
+                                        <i class="fas fa-search mr-1"></i> Tra cứu thuốc đồng xuất hiện
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-8 mb-4">
+                        <div class="card shadow" th:if="${result != null}">
+                            <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center">
+                                <h6 class="m-0 font-weight-bold text-primary">
+                                    Kết quả cho: <span class="text-dark" th:text="${#strings.listJoin(result.inputDrugs, ' + ')}"></span>
+                                </h6>
+                                <span class="badge badge-info" th:text="${result.algorithmName + ' | ' + result.modelVersion}"></span>
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-info py-2 small" th:text="${result.message}"></div>
+                                <div class="table-responsive" th:if="${!#lists.isEmpty(result.recommendations)}">
+                                    <table class="table table-bordered" width="100%" cellspacing="0">
+                                        <thead>
+                                        <tr><th>Thuốc đồng xuất hiện</th><th>Luật kết hợp</th><th>Support / Count</th><th>Confidence / Lift</th><th>Tín hiệu TWOSIDES tham khảo</th></tr>
+                                        </thead>
+                                        <tbody>
+                                        <tr th:each="item : ${result.recommendations}">
+                                            <td>
+                                                <div class="font-weight-bold text-primary" th:text="${item.drugName}"></div>
+                                                <small class="text-muted" th:text="${item.drugCode + ' | ' + item.evidenceStatus}"></small>
+                                            </td>
+                                            <td><small th:text="${item.matchedRule}"></small></td>
+                                            <td>
+                                                <div th:text="${#numbers.formatDecimal(item.support, 1, 4)}"></div>
+                                                <small class="text-muted" th:text="${item.supportCount + ' GD'}"></small>
+                                            </td>
+                                            <td>
+                                                <div>Conf: <strong th:text="${#numbers.formatDecimal(item.confidence * 100, 1, 1) + '%'}"></strong></div>
+                                                <div>Lift: <strong class="text-success" th:text="${#numbers.formatDecimal(item.lift, 1, 2)}"></strong></div>
+                                            </td>
+                                            <td>
+                                                <div th:if="${!#lists.isEmpty(item.interactionWarnings)}" th:each="w : ${item.interactionWarnings}"
+                                                     class="badge badge-warning text-wrap text-left mb-1 p-1" th:text="${w}"></div>
+                                                <span th:if="${#lists.isEmpty(item.interactionWarnings)}" class="small text-muted">Chưa ghi nhận trong bảng tham chiếu</span>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p class="small text-muted mt-3 mb-0" th:text="${result.clinicalDisclaimer}"></p>
+                            </div>
+                        </div>
+
+                        <div class="card shadow text-center p-5" th:if="${result == null}">
+                            <i class="fas fa-notes-medical fa-3x text-gray-300 mb-3"></i>
+                            <h6 class="font-weight-bold text-gray-700">Chưa có truy vấn tổ hợp thuốc</h6>
+                            <p class="small text-muted mb-0">Chọn một hoặc nhiều thuốc ở cột bên trái (ví dụ: <strong>ASPIRIN</strong> hoặc <strong>IPRATROPIUM BROMIDE NEB</strong>) để xem các thuốc thường đồng xuất hiện.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+<script>
+    document.getElementById('drugFilterInput')?.addEventListener('input', function () {
+        const kw = this.value.trim().toUpperCase();
+        const opts = document.getElementById('drugSelectBox').options;
+        for (let i = 0; i < opts.length; i++) {
+            opts[i].style.display = opts[i].text.toUpperCase().includes(kw) ? '' : 'none';
+        }
+    });
+</script>
+</body>
+</html>

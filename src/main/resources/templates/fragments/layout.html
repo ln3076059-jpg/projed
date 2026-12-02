@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(pageTitle)">
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title th:text="${pageTitle} + ' - HospitalDrugMining'">HospitalDrugMining</title>
+
+    <!-- Custom fonts for this template (SB Admin 2) -->
+    <link th:href="@{/vendor/fontawesome-free/css/all.min.css}" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200;0,300;0,400;0,600;0,700;0,800;0,900;1,400&display=swap"
+          rel="stylesheet">
+
+    <!-- Custom styles for this template (SB Admin 2) -->
+    <link th:href="@{/css/sb-admin-2.min.css}" rel="stylesheet">
+    <link th:href="@{/vendor/datatables/dataTables.bootstrap4.min.css}" rel="stylesheet">
+    <link th:href="@{/css/hdm-sb-admin-ext.css}" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- Sidebar (SB Admin 2 Accordion) -->
+<ul th:fragment="sidebar(activePage)" class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+
+    <!-- Sidebar - Brand -->
+    <a class="sidebar-brand d-flex align-items-center justify-content-center" th:href="@{/}">
+        <div class="sidebar-brand-icon rotate-n-15">
+            <i class="fas fa-hospital-symbol"></i>
+        </div>
+        <div class="sidebar-brand-text mx-2">HospitalDrug <sup>DMML</sup></div>
+    </a>
+
+    <hr class="sidebar-divider my-0">
+
+    <!-- Nav Item - Dashboard -->
+    <li class="nav-item" th:classappend="${activePage == 'dashboard'} ? 'active'">
+        <a class="nav-link" th:href="@{/}">
+            <i class="fas fa-fw fa-tachometer-alt"></i>
+            <span>1. Tổng quan</span>
+        </a>
+    </li>
+
+    <hr class="sidebar-divider">
+
+    <!-- Heading: Quản trị Bệnh viện -->
+    <div class="sidebar-heading">Nghiệp vụ Bệnh viện</div>
+
+    <li class="nav-item" th:classappend="${activePage == 'patients' || activePage == 'drugs' || activePage == 'admissions' || activePage == 'prescriptions'} ? 'active'">
+        <a class="nav-link"
+           th:classappend="${!(activePage == 'patients' || activePage == 'drugs' || activePage == 'admissions' || activePage == 'prescriptions')} ? 'collapsed'"
+           href="#" data-toggle="collapse" data-target="#collapseHospital"
+           aria-expanded="true" aria-controls="collapseHospital">
+            <i class="fas fa-fw fa-clinic-medical"></i>
+            <span>Quản lý Bệnh viện</span>
+        </a>
+        <div id="collapseHospital" class="collapse"
+             th:classappend="${activePage == 'patients' || activePage == 'drugs' || activePage == 'admissions' || activePage == 'prescriptions'} ? 'show'"
+             data-parent="#accordionSidebar">
+            <div class="bg-white py-2 collapse-inner rounded">
+                <h6 class="collapse-header">Danh mục minh họa:</h6>
+                <a class="collapse-item" th:classappend="${activePage == 'patients'} ? 'active'" th:href="@{/patients}">2. Bệnh nhân</a>
+                <a class="collapse-item" th:classappend="${activePage == 'drugs'} ? 'active'" th:href="@{/drugs}">3. Danh mục thuốc</a>
+                <a class="collapse-item" th:classappend="${activePage == 'admissions'} ? 'active'" th:href="@{/admissions}">4. Hồ sơ điều trị</a>
+                <a class="collapse-item" th:classappend="${activePage == 'prescriptions'} ? 'active'" th:href="@{/prescriptions}">5. Đơn thuốc</a>
+            </div>
+        </div>
+    </li>
+
+    <hr class="sidebar-divider">
+
+    <!-- Heading: Dữ liệu & Tiền xử lý -->
+    <div class="sidebar-heading">Dữ liệu &amp; Tiền xử lý</div>
+
+    <li class="nav-item" th:classappend="${activePage == 'datasets' || activePage == 'eda' || activePage == 'preprocessing' || activePage == 'transactions'} ? 'active'">
+        <a class="nav-link"
+           th:classappend="${!(activePage == 'datasets' || activePage == 'eda' || activePage == 'preprocessing' || activePage == 'transactions')} ? 'collapsed'"
+           href="#" data-toggle="collapse" data-target="#collapseData"
+           aria-expanded="true" aria-controls="collapseData">
+            <i class="fas fa-fw fa-database"></i>
+            <span>Kho dữ liệu MIMIC-III</span>
+        </a>
+        <div id="collapseData" class="collapse"
+             th:classappend="${activePage == 'datasets' || activePage == 'eda' || activePage == 'preprocessing' || activePage == 'transactions'} ? 'show'"
+             data-parent="#accordionSidebar">
+            <div class="bg-white py-2 collapse-inner rounded">
+                <h6 class="collapse-header">CRISP-DM Data Prep:</h6>
+                <a class="collapse-item" th:classappend="${activePage == 'datasets'} ? 'active'" th:href="@{/datasets}">6. Quản lý Dataset</a>
+                <a class="collapse-item" th:classappend="${activePage == 'eda'} ? 'active'" th:href="@{/eda}">7. Phân tích EDA</a>
+                <a class="collapse-item" th:classappend="${activePage == 'preprocessing'} ? 'active'" th:href="@{/preprocessing}">8. Tiền xử lý dữ liệu</a>
+                <a class="collapse-item" th:classappend="${activePage == 'transactions'} ? 'active'" th:href="@{/transactions}">9. Tập giao dịch</a>
+            </div>
+        </div>
+    </li>
+
+    <!-- Heading: Khai phá & Đánh giá -->
+    <li class="nav-item" th:classappend="${activePage == 'apriori' || activePage == 'fpgrowth' || activePage == 'rules' || activePage == 'evaluation' || activePage == 'compare' || activePage == 'models'} ? 'active'">
+        <a class="nav-link"
+           th:classappend="${!(activePage == 'apriori' || activePage == 'fpgrowth' || activePage == 'rules' || activePage == 'evaluation' || activePage == 'compare' || activePage == 'models')} ? 'collapsed'"
+           href="#" data-toggle="collapse" data-target="#collapseMining"
+           aria-expanded="true" aria-controls="collapseMining">
+            <i class="fas fa-fw fa-project-diagram"></i>
+            <span>Khai phá &amp; Mô hình</span>
+        </a>
+        <div id="collapseMining" class="collapse"
+             th:classappend="${activePage == 'apriori' || activePage == 'fpgrowth' || activePage == 'rules' || activePage == 'evaluation' || activePage == 'compare' || activePage == 'models'} ? 'show'"
+             data-parent="#accordionSidebar">
+            <div class="bg-white py-2 collapse-inner rounded">
+                <h6 class="collapse-header">Modeling &amp; Evaluation:</h6>
+                <a class="collapse-item" th:classappend="${activePage == 'apriori'} ? 'active'" th:href="@{/mining/apriori}">10. Khai phá Apriori</a>
+                <a class="collapse-item" th:classappend="${activePage == 'fpgrowth'} ? 'active'" th:href="@{/mining/fpgrowth}">11. Khai phá FP-Growth</a>
+                <a class="collapse-item" th:classappend="${activePage == 'rules'} ? 'active'" th:href="@{/rules}">12. Luật kết hợp</a>
+                <a class="collapse-item" th:classappend="${activePage == 'evaluation'} ? 'active'" th:href="@{/evaluation}">13. Đánh giá mô hình</a>
+                <a class="collapse-item" th:classappend="${activePage == 'compare'} ? 'active'" th:href="@{/compare}">14. So sánh thuật toán</a>
+                <a class="collapse-item" th:classappend="${activePage == 'models'} ? 'active'" th:href="@{/models}">15. Quản lý mô hình</a>
+            </div>
+        </div>
+    </li>
+
+    <hr class="sidebar-divider">
+
+    <div class="sidebar-heading">Ứng dụng Lâm sàng</div>
+
+    <li class="nav-item" th:classappend="${activePage == 'recommendations'} ? 'active'">
+        <a class="nav-link" th:href="@{/recommendations}">
+            <i class="fas fa-fw fa-notes-medical"></i>
+            <span>16. Phân tích tổ hợp thuốc</span>
+        </a>
+    </li>
+
+    <li class="nav-item" sec:authorize="hasRole('ADMIN')" th:classappend="${activePage == 'audit'} ? 'active'">
+        <a class="nav-link" th:href="@{/audit-logs}">
+            <i class="fas fa-fw fa-clipboard-list"></i>
+            <span>17. Nhật ký hệ thống</span>
+        </a>
+    </li>
+
+    <hr class="sidebar-divider d-none d-md-block">
+
+    <!-- Sidebar Toggler (Sidebar) -->
+    <div class="text-center d-none d-md-inline">
+        <button class="rounded-circle border-0" id="sidebarToggle"></button>
+    </div>
+
+</ul>
+<!-- End of Sidebar -->
+
+<!-- Topbar (SB Admin 2) -->
+<nav th:fragment="topbar(searchAction)" class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+
+    <!-- Sidebar Toggle (Topbar) -->
+    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+        <i class="fa fa-bars"></i>
+    </button>
+
+    <!-- Topbar Search -->
+    <form method="get" th:action="${searchAction != null ? searchAction : '/rules'}"
+          class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
+        <div class="input-group">
+            <input type="text" name="q" th:value="${q}" class="form-control bg-light border-0 small"
+                   placeholder="Tìm kiếm nhanh thuốc, luật, hồ sơ..." aria-label="Search">
+            <div class="input-group-append">
+                <button class="btn btn-primary" type="submit">
+                    <i class="fas fa-search fa-sm"></i>
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Topbar Navbar -->
+    <ul class="navbar-nav ml-auto">
+
+        <!-- Nav Item - Quick Link -->
+        <li class="nav-item d-none d-md-flex align-items-center mr-2">
+            <a th:href="@{/recommendations}" class="btn btn-sm btn-outline-primary">
+                <i class="fas fa-pills fa-sm mr-1"></i> Tra cứu tổ hợp thuốc
+            </a>
+        </li>
+
+        <div class="topbar-divider d-none d-sm-block"></div>
+
+        <!-- Nav Item - User Information -->
+        <li class="nav-item dropdown no-arrow">
+            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <span class="mr-2 d-none d-lg-inline text-gray-600 small" sec:authentication="name">admin</span>
+                <img class="img-profile rounded-circle" th:src="@{/img/undraw_profile.svg}" alt="User">
+            </a>
+            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                <a class="dropdown-item" th:href="@{/models}">
+                    <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
+                    Quản lý mô hình
+                </a>
+                <a class="dropdown-item" sec:authorize="hasRole('ADMIN')" th:href="@{/audit-logs}">
+                    <i class="fas fa-list fa-sm fa-fw mr-2 text-gray-400"></i>
+                    Nhật ký hệ thống
+                </a>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                    Đăng xuất
+                </a>
+            </div>
+        </li>
+
+    </ul>
+</nav>
+<!-- End of Topbar -->
+
+<!-- Alerts -->
+<div th:fragment="alerts">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <i class="fas fa-check-circle mr-2"></i><span th:text="${successMessage}"></span>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <i class="fas fa-exclamation-triangle mr-2"></i><span th:text="${errorMessage}"></span>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer th:fragment="footer" class="sticky-footer bg-white">
+    <div class="container my-auto">
+        <div class="copyright text-center my-auto">
+            <span>HospitalDrugMining &copy; 2026 &mdash; Khai phá Luật Kết hợp Tổ hợp Thuốc (MIMIC-III Demo)</span>
+        </div>
+    </div>
+</footer>
+
+<!-- Logout Modal & Scroll Top -->
+<div th:fragment="modalsAndScripts">
+    <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
+
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="logoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="logoutModalLabel">Xác nhận đăng xuất?</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">Chọn "Đăng xuất" bên dưới nếu bạn muốn kết thúc phiên làm việc hiện tại.</div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Hủy</button>
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-primary">Đăng xuất</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap core JavaScript -->
+    <script th:src="@{/vendor/jquery/jquery.min.js}"></script>
+    <script th:src="@{/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <!-- Core plugin JavaScript -->
+    <script th:src="@{/vendor/jquery-easing/jquery.easing.min.js}"></script>
+    <!-- Custom scripts for all pages -->
+    <script th:src="@{/js/sb-admin-2.min.js}"></script>
+    <!-- DataTables -->
+    <script th:src="@{/vendor/datatables/jquery.dataTables.min.js}"></script>
+    <script th:src="@{/vendor/datatables/dataTables.bootstrap4.min.js}"></script>
+    <!-- Chart.js -->
+    <script th:src="@{/vendor/chart.js/Chart.min.js}"></script>
+    <script>
+        if (typeof Chart !== 'undefined' && Chart.defaults && Chart.defaults.global) {
+            Chart.defaults.global.defaultFontFamily = 'Nunito, -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            Chart.defaults.global.defaultFontColor = '#858796';
+        }
+        $(document).ready(function () {
+            if ($('.hdm-datatable').length) {
+                $('.hdm-datatable').DataTable({
+                    paging: true,
+                    searching: false,
+                    ordering: true,
+                    info: true,
+                    pageLength: 10,
+                    language: {
+                        lengthMenu: "Hiển thị _MENU_ dòng",
+                        zeroRecords: "Không có bản ghi phù hợp",
+                        info: "Trang _PAGE_ / _PAGES_ (_TOTAL_ bản ghi)",
+                        infoEmpty: "Không có dữ liệu",
+                        paginate: { previous: "Trước", next: "Sau" }
+                    },
+                    columnDefs: [{ orderable: false, targets: -1 }]
+                });
+            }
+        });
+    </script>
+</div>
+
+</body>
+</html>

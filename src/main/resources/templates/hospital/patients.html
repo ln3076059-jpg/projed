@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý bệnh nhân')}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/patients')}"></nav>
+            <div class="container-fluid">
+                <div class="d-sm-flex align-items-center justify-content-between mb-2">
+                    <h1 class="h3 mb-0 text-gray-800">Danh sách Bệnh nhân (Minh họa)</h1>
+                    <a th:href="@{/patients/new}" class="btn btn-primary btn-icon-split btn-sm shadow-sm">
+                        <span class="icon text-white-50"><i class="fas fa-user-plus"></i></span>
+                        <span class="text">Thêm bệnh nhân</span>
+                    </a>
+                </div>
+                <p class="mb-4 text-gray-600 small">
+                    Dữ liệu bệnh nhân phục vụ minh họa nghiệp vụ bệnh viện, tách biệt hoàn toàn với dữ liệu nghiên cứu MIMIC-III.
+                </p>
+
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center">
+                        <h6 class="m-0 font-weight-bold text-primary">Bảng Bệnh nhân Minh họa (5 cột)</h6>
+                        <form method="get" th:action="@{/patients}" class="form-inline mt-2 mt-md-0">
+                            <div class="input-group input-group-sm">
+                                <input type="text" name="q" th:value="${q}" class="form-control bg-light border-1 small"
+                                       placeholder="Tìm mã BN, họ tên, SĐT...">
+                                <div class="input-group-append">
+                                    <button class="btn btn-primary" type="submit"><i class="fas fa-search fa-sm"></i></button>
+                                    <a th:if="${q != null && !q.isEmpty()}" th:href="@{/patients}" class="btn btn-secondary"><i class="fas fa-times fa-sm"></i></a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered hdm-datatable" width="100%" cellspacing="0">
+                                <thead>
+                                <tr>
+                                    <th>Mã bệnh nhân</th>
+                                    <th>Họ và tên</th>
+                                    <th>Giới tính / Ngày sinh</th>
+                                    <th>Liên hệ &amp; Địa chỉ</th>
+                                    <th class="hdm-action-col">Chức năng</th>
+                                </tr>
+                                </thead>
+                                <tfoot>
+                                <tr>
+                                    <th>Mã bệnh nhân</th>
+                                    <th>Họ và tên</th>
+                                    <th>Giới tính / Ngày sinh</th>
+                                    <th>Liên hệ &amp; Địa chỉ</th>
+                                    <th class="hdm-action-col">Chức năng</th>
+                                </tr>
+                                </tfoot>
+                                <tbody>
+                                <tr th:each="p : ${patients}">
+                                    <td><span class="font-weight-bold text-primary" th:text="${p.patientCode}"></span></td>
+                                    <td>
+                                        <span class="font-weight-bold text-gray-800" th:text="${p.fullName}"></span>
+                                        <span class="badge badge-light border ml-1">Demo</span>
+                                    </td>
+                                    <td>
+                                        <span th:text="${p.gender}"></span>
+                                        <div class="small text-muted" th:text="${p.dateOfBirth != null ? p.dateOfBirth : 'Chưa cập nhật'}"></div>
+                                    </td>
+                                    <td>
+                                        <div class="small" th:text="${p.phone ?: '-'}"></div>
+                                        <div class="small text-muted" th:text="${p.address ?: '-'}"></div>
+                                    </td>
+                                    <td class="hdm-action-col">
+                                        <a th:href="@{/patients/{id}/edit(id=${p.id})}" class="btn btn-warning btn-sm" title="Sửa">
+                                            <i class="fas fa-edit"></i> Sửa
+                                        </a>
+                                        <form th:action="@{/patients/{id}/delete(id=${p.id})}" method="post" class="d-inline"
+                                              onsubmit="return confirm('Xóa bệnh nhân này và toàn bộ hồ sơ liên quan?');">
+                                            <button type="submit" class="btn btn-danger btn-sm" title="Xóa">
+                                                <i class="fas fa-trash"></i> Xóa
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+</body>
+</html>

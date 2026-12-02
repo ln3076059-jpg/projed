@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nhập Dataset mới')}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/datasets')}"></nav>
+            <div class="container-fluid">
+                <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <h1 class="h3 mb-0 text-gray-800">Nhập Tập Dữ liệu Nghiên cứu Mới</h1>
+                    <a th:href="@{/datasets}" class="btn btn-secondary btn-sm btn-icon-split">
+                        <span class="icon text-white-50"><i class="fas fa-arrow-left"></i></span>
+                        <span class="text">Quay lại danh sách</span>
+                    </a>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-5 mb-4">
+                        <div class="card border-left-primary shadow h-100">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Nhập nhanh MIMIC-III Demo v1.4 (PhysioNet)</h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="small text-gray-700">
+                                    Nhập trực tiếp tệp <code>datasets/raw/PRESCRIPTIONS.csv</code> từ nguồn chính thức PhysioNet MIMIC-III Clinical Database Demo v1.4 (Johnson et al., 2016).
+                                </p>
+                                <form th:action="@{/datasets/import-mimic-demo}" method="post">
+                                    <button type="submit" class="btn btn-primary btn-icon-split btn-block">
+                                        <span class="icon text-white-50"><i class="fas fa-cloud-download-alt"></i></span>
+                                        <span class="text">Nhập MIMIC-III Demo v1.4</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7 mb-4">
+                        <div class="card shadow h-100">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Hoặc Tải lên Tệp CSV Kê đơn</h6>
+                            </div>
+                            <div class="card-body">
+                                <form th:action="@{/datasets/upload}" method="post" enctype="multipart/form-data">
+                                    <div class="form-group">
+                                        <label class="font-weight-bold small text-gray-700">Tệp CSV (tối đa 50MB, chứa subject_id, hadm_id, drug) <span class="text-danger">*</span></label>
+                                        <input type="file" name="file" accept=".csv" class="form-control-file border p-2 rounded" required>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col-md-6">
+                                            <label class="font-weight-bold small text-gray-700">Tên tập dữ liệu</label>
+                                            <input type="text" name="name" class="form-control" placeholder="MIMIC-III v1.4 Subset">
+                                        </div>
+                                        <div class="form-group col-md-6">
+                                            <label class="font-weight-bold small text-gray-700">Phiên bản</label>
+                                            <input type="text" name="versionLabel" class="form-control" placeholder="v1.4">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="font-weight-bold small text-gray-700">Nguồn trích dẫn</label>
+                                        <input type="text" name="sourceName" class="form-control" placeholder="PhysioNet (Johnson et al., 2016)">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="font-weight-bold small text-gray-700">Mô tả</label>
+                                        <textarea name="description" rows="2" class="form-control"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-success btn-icon-split">
+                                        <span class="icon text-white-50"><i class="fas fa-upload"></i></span>
+                                        <span class="text">Tải lên &amp; Lưu Dataset</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+</body>
+</html>

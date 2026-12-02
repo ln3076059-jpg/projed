@@ -1,0 +1,52 @@
+/* Tinh chỉnh bổ sung đồng bộ với SB Admin 2 (Nunito, khoảng cách, bảng 5 cột, cảnh báo lâm sàng) */
+body {
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.sidebar .sidebar-brand-text {
+    font-size: 0.95rem;
+    letter-spacing: 0.04rem;
+}
+
+.hdm-disclaimer-box {
+    border-left: 0.25rem solid #f6c23e;
+    background-color: #fffdf5;
+    color: #6e5312;
+}
+
+.hdm-action-col {
+    width: 175px;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.table td, .table th {
+    vertical-align: middle;
+}
+
+.bg-hospital-login {
+    background: linear-gradient(135deg, rgba(78, 115, 223, 0.12) 0%, rgba(28, 200, 138, 0.15) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem;
+}
+
+.hdm-heatmap-table th, .hdm-heatmap-table td {
+    font-size: 0.75rem;
+    padding: 0.35rem;
+    text-align: center;
+}
+
+.dataTables_wrapper .dataTables_filter input {
+    border: 1px solid #d1d3e2;
+    border-radius: 0.35rem;
+    padding: 0.25rem 0.5rem;
+}
+
+.chart-bar-hdm {
+    position: relative;
+    height: 18rem;
+    width: 100%;
+}

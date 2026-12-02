@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('So sánh thuật toán')}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/compare')}"></nav>
+            <div class="container-fluid">
+                <h1 class="h3 mb-2 text-gray-800">So sánh Hiệu năng Apriori vs FP-Growth</h1>
+                <p class="mb-4 text-gray-600 small">Số liệu đo thực tế trên dữ liệu MIMIC-III Demo v1.4 cùng bộ tham số và cùng module sinh luật.</p>
+
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Biểu đồ Thời gian thực thi (ms)</h6></div>
+                    <div class="card-body">
+                        <div style="height:240px;"><canvas id="compareTimeChart"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center">
+                        <h6 class="m-0 font-weight-bold text-primary">Bảng Đối chiếu Thực nghiệm (5 cột)</h6>
+                        <form method="get" th:action="@{/compare}" class="form-inline">
+                            <div class="input-group input-group-sm">
+                                <input type="text" name="q" th:value="${q}" class="form-control bg-light" placeholder="Lọc mã chạy, thuật toán...">
+                                <div class="input-group-append"><button class="btn btn-primary" type="submit"><i class="fas fa-search"></i></button></div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered hdm-datatable" width="100%" cellspacing="0">
+                                <thead>
+                                <tr><th>Mã &amp; Thuật toán</th><th>Tham số (Sup / Conf / Lift)</th><th>Tập phổ biến / Luật</th><th>Thời gian &amp; Bộ nhớ</th><th class="hdm-action-col">Chức năng</th></tr>
+                                </thead>
+                                <tfoot>
+                                <tr><th>Mã &amp; Thuật toán</th><th>Tham số (Sup / Conf / Lift)</th><th>Tập phổ biến / Luật</th><th>Thời gian &amp; Bộ nhớ</th><th class="hdm-action-col">Chức năng</th></tr>
+                                </tfoot>
+                                <tbody>
+                                <tr th:each="r : ${runs}">
+                                    <td>
+                                        <span class="badge" th:classappend="${r.algorithmName == 'APRIORI'} ? 'badge-primary' : 'badge-success'" th:text="${r.algorithmName}"></span>
+                                        <div class="font-weight-bold small mt-1" th:text="${r.runCode}"></div>
+                                    </td>
+                                    <td>
+                                        <div th:text="${r.minSupport + ' / ' + r.minConfidence + ' / ' + r.minLift}"></div>
+                                        <small class="text-muted" th:text="${r.transactionMethod}"></small>
+                                    </td>
+                                    <td>
+                                        <strong class="text-primary" th:text="${r.ruleCount + ' luật'}"></strong>
+                                        <div class="small text-muted" th:text="${r.frequentItemsetCount + ' itemsets'}"></div>
+                                    </td>
+                                    <td>
+                                        <strong th:text="${r.executionTimeMs + ' ms'}"></strong>
+                                        <div class="small text-muted" th:text="'Val F1@5: ' + ${valAt5ByRun.containsKey(r.id) ? #numbers.formatDecimal(valAt5ByRun.get(r.id).f1AtK, 1, 4) : 'N/A'}"></div>
+                                    </td>
+                                    <td class="hdm-action-col">
+                                        <a th:href="@{/rules(runId=${r.id})}" class="btn btn-info btn-sm"><i class="fas fa-list"></i> Luật</a>
+                                        <a th:href="@{/evaluation(runId=${r.id})}" class="btn btn-success btn-sm"><i class="fas fa-chart-line"></i> ĐG</a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+<script th:inline="javascript">
+    const runs = /*[[${runs}]]*/ [];
+    if (runs && runs.length > 0) {
+        new Chart(document.getElementById('compareTimeChart'), {
+            type: 'bar',
+            data: {
+                labels: runs.map(r => r.algorithmName + ' (' + r.minSupport + ')'),
+                datasets: [{
+                    label: 'Thời gian (ms)',
+                    data: runs.map(r => r.executionTimeMs),
+                    backgroundColor: runs.map(r => r.algorithmName === 'APRIORI' ? '#4e73df' : '#1cc88a')
+                }]
+            },
+            options: { maintainAspectRatio: false, legend: { display: false }, scales: { yAxes: [{ ticks: { beginAtZero: true } }] } }
+        });
+    }
+</script>
+</body>
+</html>

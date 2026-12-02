@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Cập nhật thuốc' : 'Thêm thuốc mới')}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/drugs')}"></nav>
+            <div class="container-fluid">
+                <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <h1 class="h3 mb-0 text-gray-800" th:text="${isEdit ? 'Cập nhật Thông tin Thuốc' : 'Thêm mới Thuốc vào Danh mục'}"></h1>
+                    <a th:href="@{/drugs}" class="btn btn-secondary btn-sm btn-icon-split">
+                        <span class="icon text-white-50"><i class="fas fa-arrow-left"></i></span>
+                        <span class="text">Quay lại danh mục</span>
+                    </a>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-7">
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Thông tin Thuốc &amp; Chuẩn hóa Generic</h6>
+                            </div>
+                            <div class="card-body">
+                                <form th:action="@{/drugs/save}" method="post">
+                                    <input type="hidden" name="id" th:value="${drug.id}">
+                                    <div class="form-row">
+                                        <div class="form-group col-md-4">
+                                            <label class="font-weight-bold small text-gray-700">Mã thuốc <span class="text-danger">*</span></label>
+                                            <input type="text" name="drugCode" th:value="${drug.drugCode}" class="form-control" placeholder="DRUG_WARFARIN" required>
+                                        </div>
+                                        <div class="form-group col-md-8">
+                                            <label class="font-weight-bold small text-gray-700">Tên thuốc hiển thị <span class="text-danger">*</span></label>
+                                            <input type="text" name="drugName" th:value="${drug.drugName}" class="form-control" placeholder="Warfarin" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col-md-6">
+                                            <label class="font-weight-bold small text-gray-700">Tên hoạt chất chuẩn (Generic) <span class="text-danger">*</span></label>
+                                            <input type="text" name="genericName" th:value="${drug.genericName}" class="form-control" placeholder="WARFARIN" required>
+                                        </div>
+                                        <div class="form-group col-md-3">
+                                            <label class="font-weight-bold small text-gray-700">Đường dùng</label>
+                                            <input type="text" name="route" th:value="${drug.route}" class="form-control" placeholder="PO / IV">
+                                        </div>
+                                        <div class="form-group col-md-3">
+                                            <label class="font-weight-bold small text-gray-700">Đơn vị</label>
+                                            <input type="text" name="unit" th:value="${drug.unit}" class="form-control" placeholder="mg">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="font-weight-bold small text-gray-700">Mô tả / Ghi chú</label>
+                                        <textarea name="description" rows="2" th:text="${drug.description}" class="form-control"></textarea>
+                                    </div>
+                                    <hr>
+                                    <div class="d-flex justify-content-end">
+                                        <a th:href="@{/drugs}" class="btn btn-light border mr-2">Hủy bỏ</a>
+                                        <button type="submit" class="btn btn-primary btn-icon-split">
+                                            <span class="icon text-white-50"><i class="fas fa-save"></i></span>
+                                            <span class="text" th:text="${isEdit ? 'Lưu cập nhật' : 'Thêm thuốc'}">Lưu</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="card border-left-warning shadow mb-4">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-warning">Tín hiệu tương tác tham khảo (TWOSIDES)</h6>
+                            </div>
+                            <div class="card-body">
+                                <div th:if="${signals != null && !#lists.isEmpty(signals)}">
+                                    <div th:each="s : ${signals}" class="p-2 mb-2 bg-light rounded border-left-warning">
+                                        <div class="font-weight-bold small text-dark" th:text="${s.drugAName + ' + ' + s.drugBName}"></div>
+                                        <div class="small text-danger" th:text="${s.adverseEvent}"></div>
+                                        <div class="small text-muted" th:text="${s.severityNote}"></div>
+                                    </div>
+                                </div>
+                                <p th:if="${signals == null || #lists.isEmpty(signals)}" class="small text-muted mb-0">
+                                    Chưa có tín hiệu đối chiếu TWOSIDES cho thuốc này (không đồng nghĩa an toàn tuyệt đối).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+</body>
+</html>

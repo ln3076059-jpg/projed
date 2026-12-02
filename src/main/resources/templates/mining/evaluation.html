@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Đánh giá mô hình')}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/evaluation')}"></nav>
+            <div class="container-fluid">
+                <h1 class="h3 mb-2 text-gray-800">Đánh giá Mô hình trên Validation &amp; Test</h1>
+                <p class="mb-4 text-gray-600 small">Kiểm chứng độ ổn định luật và bài toán khôi phục item bị che giấu (K = 3, 5, 10) đối chiếu Baseline.</p>
+
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+
+                <div class="row">
+                    <div class="col-lg-4 mb-4" sec:authorize="hasRole('ADMIN')">
+                        <div class="card shadow">
+                            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Thực hiện Đánh giá Độc lập</h6></div>
+                            <div class="card-body">
+                                <form th:action="@{/evaluation/run}" method="post">
+                                    <div class="form-group">
+                                        <label class="font-weight-bold small">Chọn lần chạy</label>
+                                        <select name="miningRunId" class="form-control" required>
+                                            <option th:each="r : ${runs}" th:value="${r.id}" th:selected="${r.id == selectedRunId}"
+                                                    th:text="${r.runCode + ' | ' + r.algorithmName + ' (' + r.ruleCount + ' luật)'}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="font-weight-bold small">Tập dữ liệu đánh giá</label>
+                                        <select name="scope" class="form-control">
+                                            <option value="VALIDATION">VALIDATION (Lựa chọn mô hình)</option>
+                                            <option value="TEST">TEST (Đánh giá cuối cùng)</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-block font-weight-bold">
+                                        <i class="fas fa-check-double mr-1"></i> Chạy Đánh giá
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-8 mb-4">
+                        <div class="card shadow">
+                            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Kết quả Đánh giá Chi tiết (5 cột)</h6></div>
+                            <div class="card-body">
+                                <div class="table-responsive" th:if="${evalResults != null && !#lists.isEmpty(evalResults)}">
+                                    <table class="table table-bordered" width="100%" cellspacing="0">
+                                        <thead>
+                                        <tr><th>Tập &amp; Giá trị K</th><th>Precision / Recall@K</th><th>HitRate / F1@K</th><th>Retention &amp; Baseline</th><th class="hdm-action-col">Chức năng</th></tr>
+                                        </thead>
+                                        <tfoot>
+                                        <tr><th>Tập &amp; Giá trị K</th><th>Precision / Recall@K</th><th>HitRate / F1@K</th><th>Retention &amp; Baseline</th><th class="hdm-action-col">Chức năng</th></tr>
+                                        </tfoot>
+                                        <tbody>
+                                        <tr th:each="er : ${evalResults}">
+                                            <td>
+                                                <span class="badge" th:classappend="${er.evalScope == 'TEST'} ? 'badge-success' : 'badge-warning'" th:text="${er.evalScope}"></span>
+                                                <strong class="ml-1" th:text="'K = ' + ${er.kValue}"></strong>
+                                            </td>
+                                            <td>
+                                                <div>P@K: <strong th:text="${#numbers.formatDecimal(er.precisionAtK, 1, 4)}"></strong></div>
+                                                <div>R@K: <span th:text="${#numbers.formatDecimal(er.recallAtK, 1, 4)}"></span></div>
+                                            </td>
+                                            <td>
+                                                <div>Hit: <strong class="text-success" th:text="${#numbers.formatDecimal(er.hitRateAtK * 100, 1, 1) + '%'}"></strong></div>
+                                                <div>F1@K: <strong class="text-primary" th:text="${#numbers.formatDecimal(er.f1AtK, 1, 4)}"></strong></div>
+                                            </td>
+                                            <td>
+                                                <div>Ret: <strong th:text="${#numbers.formatDecimal(er.ruleRetentionRate * 100, 1, 1) + '%'}"></strong></div>
+                                                <small class="text-muted" th:text="'Pop: ' + ${#numbers.formatDecimal(er.baselinePopPrecision, 1, 4)} + ' | Co-oc: ' + ${#numbers.formatDecimal(er.baselineCoocPrecision, 1, 4)}"></small>
+                                            </td>
+                                            <td class="hdm-action-col">
+                                                <a th:href="@{/models/new}" class="btn btn-primary btn-sm"><i class="fas fa-box"></i> Đóng gói</a>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p th:if="${evalResults == null || #lists.isEmpty(evalResults)}" class="text-muted small mb-0">
+                                    Chưa có kết quả đánh giá cho lần chạy này.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+</body>
+</html>

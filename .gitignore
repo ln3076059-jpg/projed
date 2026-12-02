@@ -1,0 +1,15 @@
+target/
+*.log
+*.tmp
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Không đưa dữ liệu MIMIC-III bản đầy đủ (bị giới hạn quyền truy cập PhysioNet) lên Git
+datasets/raw/full/
+datasets/raw/*full*.csv
+datasets/raw/*.csv.gz
+*.env
+application-local.properties

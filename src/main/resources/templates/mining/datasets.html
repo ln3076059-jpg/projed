@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Quản lý Dataset')}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/datasets')}"></nav>
+            <div class="container-fluid">
+                <div class="d-sm-flex align-items-center justify-content-between mb-2">
+                    <h1 class="h3 mb-0 text-gray-800">Quản lý Tập Dữ liệu Nghiên cứu (MIMIC-III)</h1>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/datasets/new}" class="btn btn-primary btn-icon-split btn-sm shadow-sm">
+                        <span class="icon text-white-50"><i class="fas fa-file-upload"></i></span>
+                        <span class="text">Nhập Dataset mới</span>
+                    </a>
+                </div>
+                <p class="mb-4 text-gray-600 small">Quản lý tập dữ liệu kê đơn gốc từ nguồn công khai PhysioNet hoặc tệp CSV chuẩn hóa.</p>
+
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center">
+                        <h6 class="m-0 font-weight-bold text-primary">Danh sách Dataset Nghiên cứu (5 cột)</h6>
+                        <form method="get" th:action="@{/datasets}" class="form-inline mt-2 mt-md-0">
+                            <div class="input-group input-group-sm">
+                                <input type="text" name="q" th:value="${q}" class="form-control bg-light border-1 small"
+                                       placeholder="Tìm tên dataset, nguồn, trạng thái...">
+                                <div class="input-group-append">
+                                    <button class="btn btn-primary" type="submit"><i class="fas fa-search fa-sm"></i></button>
+                                    <a th:if="${q != null && !q.isEmpty()}" th:href="@{/datasets}" class="btn btn-secondary"><i class="fas fa-times fa-sm"></i></a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered hdm-datatable" width="100%" cellspacing="0">
+                                <thead>
+                                <tr>
+                                    <th>Mã &amp; Tên Dataset</th>
+                                    <th>Nguồn &amp; Phiên bản</th>
+                                    <th>Quy mô (Dòng / BN / Đợt)</th>
+                                    <th>Trạng thái</th>
+                                    <th class="hdm-action-col">Chức năng</th>
+                                </tr>
+                                </thead>
+                                <tfoot>
+                                <tr>
+                                    <th>Mã &amp; Tên Dataset</th>
+                                    <th>Nguồn &amp; Phiên bản</th>
+                                    <th>Quy mô (Dòng / BN / Đợt)</th>
+                                    <th>Trạng thái</th>
+                                    <th class="hdm-action-col">Chức năng</th>
+                                </tr>
+                                </tfoot>
+                                <tbody>
+                                <tr th:each="ds : ${datasets}">
+                                    <td>
+                                        <span class="font-weight-bold text-primary" th:text="'#' + ${ds.id} + ' - ' + ${ds.name}"></span>
+                                        <div class="small text-muted" th:text="${ds.fileName}"></div>
+                                    </td>
+                                    <td>
+                                        <div th:text="${ds.sourceName}"></div>
+                                        <span class="badge badge-light border" th:text="${ds.versionLabel}"></span>
+                                    </td>
+                                    <td>
+                                        <strong th:text="${#numbers.formatInteger(ds.totalRows, 1, 'COMMA')}"></strong> dòng
+                                        <div class="small text-muted" th:text="${ds.patientCount + ' BN | ' + ds.admissionCount + ' đợt NV'}"></div>
+                                    </td>
+                                    <td>
+                                        <span class="badge" th:classappend="${ds.status == 'PREPROCESSED'} ? 'badge-success' : 'badge-info'" th:text="${ds.status}"></span>
+                                    </td>
+                                    <td class="hdm-action-col">
+                                        <a th:href="@{/eda(datasetId=${ds.id})}" class="btn btn-info btn-sm" title="EDA"><i class="fas fa-chart-bar"></i></a>
+                                        <a th:href="@{/preprocessing(datasetId=${ds.id})}" class="btn btn-primary btn-sm" title="Tiền xử lý"><i class="fas fa-filter"></i></a>
+                                        <form sec:authorize="hasRole('ADMIN')" th:action="@{/datasets/{id}/delete(id=${ds.id})}" method="post" class="d-inline"
+                                              onsubmit="return confirm('Xóa dataset này và dữ liệu khai phá liên quan?');">
+                                            <button type="submit" class="btn btn-danger btn-sm" title="Xóa"><i class="fas fa-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+</body>
+</html>

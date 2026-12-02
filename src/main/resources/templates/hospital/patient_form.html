@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Cập nhật bệnh nhân' : 'Thêm bệnh nhân')}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/patients')}"></nav>
+            <div class="container-fluid">
+                <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <h1 class="h3 mb-0 text-gray-800" th:text="${isEdit ? 'Cập nhật Thông tin Bệnh nhân' : 'Thêm mới Bệnh nhân Minh họa'}"></h1>
+                    <a th:href="@{/patients}" class="btn btn-secondary btn-sm btn-icon-split">
+                        <span class="icon text-white-50"><i class="fas fa-arrow-left"></i></span>
+                        <span class="text">Quay lại danh sách</span>
+                    </a>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Thông tin Hồ sơ Bệnh nhân</h6>
+                            </div>
+                            <div class="card-body">
+                                <form th:action="@{/patients/save}" method="post">
+                                    <input type="hidden" name="id" th:value="${patient.id}">
+                                    <div class="form-row">
+                                        <div class="form-group col-md-4">
+                                            <label class="font-weight-bold small text-gray-700">Mã bệnh nhân <span class="text-danger">*</span></label>
+                                            <input type="text" name="patientCode" th:value="${patient.patientCode}" class="form-control" placeholder="BN-DEMO-004" required>
+                                        </div>
+                                        <div class="form-group col-md-8">
+                                            <label class="font-weight-bold small text-gray-700">Họ và tên <span class="text-danger">*</span></label>
+                                            <input type="text" name="fullName" th:value="${patient.fullName}" class="form-control" placeholder="Nguyễn Văn A (Minh họa)" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col-md-4">
+                                            <label class="font-weight-bold small text-gray-700">Giới tính</label>
+                                            <select name="gender" class="form-control">
+                                                <option value="Nam" th:selected="${patient.gender == 'Nam'}">Nam</option>
+                                                <option value="Nữ" th:selected="${patient.gender == 'Nữ'}">Nữ</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            <label class="font-weight-bold small text-gray-700">Ngày sinh</label>
+                                            <input type="date" name="dateOfBirth" th:value="${patient.dateOfBirth}" class="form-control">
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            <label class="font-weight-bold small text-gray-700">Số điện thoại</label>
+                                            <input type="text" name="phone" th:value="${patient.phone}" class="form-control" placeholder="0900-000-000">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="font-weight-bold small text-gray-700">Địa chỉ / Khoa phòng</label>
+                                        <input type="text" name="address" th:value="${patient.address}" class="form-control" placeholder="Khoa Nội Tổng hợp (Minh họa)">
+                                    </div>
+                                    <hr>
+                                    <div class="d-flex justify-content-end">
+                                        <a th:href="@{/patients}" class="btn btn-light border mr-2">Hủy bỏ</a>
+                                        <button type="submit" class="btn btn-primary btn-icon-split">
+                                            <span class="icon text-white-50"><i class="fas fa-save"></i></span>
+                                            <span class="text" th:text="${isEdit ? 'Lưu cập nhật' : 'Tạo bệnh nhân'}">Lưu</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="card border-left-info shadow mb-4">
+                            <div class="card-body">
+                                <h6 class="font-weight-bold text-info"><i class="fas fa-shield-alt mr-1"></i> Nguyên tắc bảo mật dữ liệu</h6>
+                                <p class="small text-gray-700 mb-0">
+                                    Không nhập thông tin định danh cá nhân thật của bệnh nhân ngoài bệnh viện. Dữ liệu tại đây chỉ dùng để kiểm thử quy trình lập hồ sơ và đơn thuốc minh họa.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+</body>
+</html>

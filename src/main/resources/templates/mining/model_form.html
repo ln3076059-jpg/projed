@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Sửa mô hình' : 'Đóng gói mô hình')}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/models')}"></nav>
+            <div class="container-fluid">
+                <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <h1 class="h3 mb-0 text-gray-800" th:text="${isEdit ? 'Cập nhật Thông tin Mô hình' : 'Đóng gói Phiên bản Mô hình Mới'}"></h1>
+                    <a th:href="@{/models}" class="btn btn-secondary btn-sm btn-icon-split">
+                        <span class="icon text-white-50"><i class="fas fa-arrow-left"></i></span>
+                        <span class="text">Quay lại danh sách</span>
+                    </a>
+                </div>
+
+                <div class="card shadow mb-4" style="max-width: 720px;">
+                    <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Thông tin Phiên bản Mô hình</h6></div>
+                    <div class="card-body">
+                        <form th:action="@{/models/save}" method="post">
+                            <input type="hidden" name="id" th:value="${modelVersion.id}">
+                            <div class="form-group" th:if="${!isEdit}">
+                                <label class="font-weight-bold small">Chọn lần chạy đã hoàn thành <span class="text-danger">*</span></label>
+                                <select name="miningRunId" class="form-control" required>
+                                    <option th:each="r : ${runs}" th:value="${r.id}"
+                                            th:text="${r.runCode + ' | ' + r.algorithmName + ' (' + r.ruleCount + ' luật)'}"></option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="font-weight-bold small">Mã phiên bản <span class="text-danger">*</span></label>
+                                <input type="text" name="versionCode" th:value="${modelVersion.versionCode}" class="form-control"
+                                       placeholder="v1.1-FPGROWTH-MIMIC3" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="font-weight-bold small">Cơ sở lựa chọn mô hình (Validation / Test)</label>
+                                <textarea name="rationale" rows="3" th:text="${modelVersion.selectionRationale}" class="form-control"
+                                          placeholder="Ghi rõ lý do lựa chọn dựa trên F1@5, Rule Retention và hiệu năng..."></textarea>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-end">
+                                <a th:href="@{/models}" class="btn btn-light border mr-2">Hủy bỏ</a>
+                                <button type="submit" class="btn btn-primary btn-icon-split">
+                                    <span class="icon text-white-50"><i class="fas fa-save"></i></span>
+                                    <span class="text" th:text="${isEdit ? 'Lưu cập nhật' : 'Tạo phiên bản'}">Lưu</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+</body>
+</html>

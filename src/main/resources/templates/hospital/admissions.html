@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Hồ sơ điều trị')}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/admissions')}"></nav>
+            <div class="container-fluid">
+                <div class="d-sm-flex align-items-center justify-content-between mb-2">
+                    <h1 class="h3 mb-0 text-gray-800">Hồ sơ Đợt Điều trị (Minh họa)</h1>
+                    <a th:href="@{/admissions/new}" class="btn btn-primary btn-icon-split btn-sm shadow-sm">
+                        <span class="icon text-white-50"><i class="fas fa-plus"></i></span>
+                        <span class="text">Tạo đợt điều trị</span>
+                    </a>
+                </div>
+                <p class="mb-4 text-gray-600 small">Theo dõi các đợt nhập viện minh họa để gắn đơn thuốc và thử nghiệm phân tích tổ hợp.</p>
+
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center">
+                        <h6 class="m-0 font-weight-bold text-primary">Bảng Hồ sơ Điều trị (5 cột)</h6>
+                        <form method="get" th:action="@{/admissions}" class="form-inline mt-2 mt-md-0">
+                            <div class="input-group input-group-sm">
+                                <input type="text" name="q" th:value="${q}" class="form-control bg-light border-1 small"
+                                       placeholder="Tìm mã ĐT, bệnh nhân, khoa...">
+                                <div class="input-group-append">
+                                    <button class="btn btn-primary" type="submit"><i class="fas fa-search fa-sm"></i></button>
+                                    <a th:if="${q != null && !q.isEmpty()}" th:href="@{/admissions}" class="btn btn-secondary"><i class="fas fa-times fa-sm"></i></a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered hdm-datatable" width="100%" cellspacing="0">
+                                <thead>
+                                <tr>
+                                    <th>Mã đợt ĐT</th>
+                                    <th>Bệnh nhân</th>
+                                    <th>Khoa &amp; Ngày nhập viện</th>
+                                    <th>Trạng thái</th>
+                                    <th class="hdm-action-col">Chức năng</th>
+                                </tr>
+                                </thead>
+                                <tfoot>
+                                <tr>
+                                    <th>Mã đợt ĐT</th>
+                                    <th>Bệnh nhân</th>
+                                    <th>Khoa &amp; Ngày nhập viện</th>
+                                    <th>Trạng thái</th>
+                                    <th class="hdm-action-col">Chức năng</th>
+                                </tr>
+                                </tfoot>
+                                <tbody>
+                                <tr th:each="a : ${admissions}">
+                                    <td><span class="font-weight-bold text-primary" th:text="${a.admissionCode}"></span></td>
+                                    <td>
+                                        <div class="font-weight-bold text-gray-800" th:text="${a.patient.fullName}"></div>
+                                        <div class="small text-muted" th:text="${a.patient.patientCode}"></div>
+                                    </td>
+                                    <td>
+                                        <div th:text="${a.department}"></div>
+                                        <div class="small text-muted" th:text="${#temporals.format(a.admissionDate, 'dd/MM/yyyy HH:mm')}"></div>
+                                    </td>
+                                    <td>
+                                        <span class="badge" th:classappend="${a.status == 'ACTIVE'} ? 'badge-success' : 'badge-secondary'" th:text="${a.status}"></span>
+                                    </td>
+                                    <td class="hdm-action-col">
+                                        <a th:href="@{/admissions/{id}/edit(id=${a.id})}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i> Sửa</a>
+                                        <form th:action="@{/admissions/{id}/delete(id=${a.id})}" method="post" class="d-inline"
+                                              onsubmit="return confirm('Xóa hồ sơ đợt điều trị này?');">
+                                            <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i> Xóa</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+</body>
+</html>

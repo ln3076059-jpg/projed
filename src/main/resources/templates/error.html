@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Thông báo lỗi')}"></head>
+<body id="page-top">
+<div id="wrapper">
+    <ul th:replace="~{fragments/layout :: sidebar('dashboard')}"></ul>
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+            <nav th:replace="~{fragments/layout :: topbar('/rules')}"></nav>
+            <div class="container-fluid">
+                <div class="text-center mt-5">
+                    <div class="error mx-auto" data-text="LỖI">LỖI</div>
+                    <p class="lead text-gray-800 mb-3">Không thể hoàn tất yêu cầu</p>
+                    <p class="text-gray-600 mb-4" th:text="${errorMessage ?: 'Đã xảy ra lỗi trong quá trình xử lý.'}"></p>
+                    <a th:href="@{/}" class="btn btn-primary btn-icon-split">
+                        <span class="icon text-white-50"><i class="fas fa-arrow-left"></i></span>
+                        <span class="text">Quay về Tổng quan</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
+</body>
+</html>
