@@ -44,13 +44,41 @@
                                         </div>
                                     </div>
                                     <div class="form-group">
-                                        <label class="font-weight-bold small text-gray-700">Chọn các thuốc trong đơn (Giữ Ctrl để chọn nhiều) <span class="text-danger">*</span></label>
-                                        <select name="drugIds" id="drugSelect" class="form-control" multiple size="8" required>
-                                            <option th:each="d : ${drugs}" th:value="${d.id}"
-                                                    th:attr="data-generic=${d.genericName}"
-                                                    th:selected="${#lists.contains(selectedDrugIds, d.id)}"
-                                                    th:text="${d.drugName + ' [' + d.genericName + ']'}"></option>
-                                        </select>
+                                        <label class="font-weight-bold small text-gray-700" for="drugPickerCombo">Chọn thuốc thêm vào đơn <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <select id="drugPickerCombo" class="form-control">
+                                                <option value="">-- Chọn thuốc từ danh mục --</option>
+                                                <option th:each="d : ${drugs}" th:value="${d.id}"
+                                                        th:attr="data-generic=${d.genericName},data-name=${d.drugName},data-preselected=${#lists.contains(selectedDrugIds, d.id)}"
+                                                        th:text="${d.drugName + ' [' + d.genericName + ']'}"></option>
+                                            </select>
+                                            <div class="input-group-append">
+                                                <button type="button" id="btnAddDrug" class="btn btn-primary">
+                                                    <i class="fas fa-plus mr-1"></i> Thêm
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div id="drugPickerError" class="text-danger small mt-1 d-none"></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="font-weight-bold small text-gray-700">Thuốc đã chọn trong đơn (<span id="selectedDrugCount">0</span>)</label>
+                                        <div id="selectedDrugHiddenInputs"></div>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered mb-0" id="selectedDrugsTable">
+                                                <thead class="thead-light">
+                                                <tr>
+                                                    <th>Tên thuốc</th>
+                                                    <th>Hoạt chất (Generic)</th>
+                                                    <th style="width: 90px;" class="text-center">Xóa</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody id="selectedDrugsBody">
+                                                <tr id="emptyDrugsRow">
+                                                    <td colspan="3" class="text-center text-muted small py-2">Chưa có thuốc nào trong đơn. Chọn thuốc ở combobox phía trên rồi nhấn <strong>Thêm</strong>.</td>
+                                                </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
                                     <div class="form-group">
                                         <label class="font-weight-bold small text-gray-700">Ghi chú đơn thuốc</label>
@@ -104,10 +132,18 @@
 <div th:replace="~{fragments/layout :: modalsAndScripts}"></div>
 <script>
     (function () {
-        const drugSelect = document.getElementById('drugSelect');
+        const drugPicker = document.getElementById('drugPickerCombo');
+        const btnAddDrug = document.getElementById('btnAddDrug');
+        const pickerError = document.getElementById('drugPickerError');
+        const selectedBody = document.getElementById('selectedDrugsBody');
+        const hiddenInputsEl = document.getElementById('selectedDrugHiddenInputs');
+        const countEl = document.getElementById('selectedDrugCount');
+        const formEl = document.getElementById('prescriptionForm');
         const btnAnalyze = document.getElementById('btnAnalyzeCombo');
         const loadingEl = document.getElementById('comboLoading');
         const resultEl = document.getElementById('comboResultArea');
+
+        const selectedDrugs = [];
 
         function getCsrfToken() {
             const hidden = document.getElementById('csrfTokenField');
@@ -122,12 +158,112 @@
                 .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
+        function showPickerError(msg) {
+            if (!msg) {
+                pickerError.classList.add('d-none');
+                pickerError.textContent = '';
+            } else {
+                pickerError.textContent = msg;
+                pickerError.classList.remove('d-none');
+            }
+        }
+
+        function renderSelectedDrugs() {
+            countEl.textContent = String(selectedDrugs.length);
+            hiddenInputsEl.innerHTML = '';
+            selectedBody.innerHTML = '';
+
+            if (selectedDrugs.length === 0) {
+                selectedBody.innerHTML = '<tr id="emptyDrugsRow"><td colspan="3" class="text-center text-muted small py-2">Chưa có thuốc nào trong đơn. Chọn thuốc ở combobox phía trên rồi nhấn <strong>Thêm</strong>.</td></tr>';
+            } else {
+                for (const item of selectedDrugs) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'drugIds';
+                    input.value = item.id;
+                    hiddenInputsEl.appendChild(input);
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML =
+                        '<td class="font-weight-bold text-gray-800 align-middle">' + escapeHtml(item.name) + '</td>' +
+                        '<td class="align-middle"><span class="badge badge-info">' + escapeHtml(item.generic) + '</span></td>' +
+                        '<td class="text-center align-middle"><button type="button" class="btn btn-sm btn-outline-danger btn-remove-drug" data-id="' + escapeHtml(item.id) + '" title="Xóa khỏi đơn"><i class="fas fa-times"></i> Xóa</button></td>';
+                    selectedBody.appendChild(tr);
+                }
+            }
+
+            // Vô hiệu hóa lựa chọn đã thêm trong combobox để tránh chọn trùng
+            for (const opt of drugPicker.options) {
+                if (!opt.value) continue;
+                const alreadyAdded = selectedDrugs.some(d => d.id === opt.value);
+                opt.disabled = alreadyAdded;
+            }
+        }
+
+        function addDrugFromCombo() {
+            const val = drugPicker.value;
+            if (!val) {
+                showPickerError('Vui lòng chọn một thuốc trong danh mục.');
+                return;
+            }
+            if (selectedDrugs.some(d => d.id === val)) {
+                showPickerError('Thuốc này đã có trong đơn.');
+                return;
+            }
+            const opt = drugPicker.options[drugPicker.selectedIndex];
+            selectedDrugs.push({
+                id: val,
+                name: opt.getAttribute('data-name') || opt.text,
+                generic: opt.getAttribute('data-generic') || opt.text
+            });
+            showPickerError('');
+            drugPicker.value = '';
+            renderSelectedDrugs();
+            runAnalysis();
+        }
+
+        selectedBody.addEventListener('click', function (e) {
+            const btn = e.target.closest('.btn-remove-drug');
+            if (!btn) return;
+            const idToRemove = btn.getAttribute('data-id');
+            const idx = selectedDrugs.findIndex(d => d.id === idToRemove);
+            if (idx >= 0) {
+                selectedDrugs.splice(idx, 1);
+                renderSelectedDrugs();
+                if (selectedDrugs.length > 0) {
+                    runAnalysis();
+                } else {
+                    resultEl.innerHTML = '<p class="text-muted mb-0">Thêm từ 1 thuốc trở lên ở danh sách bên trái rồi nhấn <strong>Phân tích tổ hợp thuốc ngay</strong> để đối chiếu luật đồng xuất hiện và tín hiệu tương tác tham khảo TWOSIDES.</p>';
+                }
+            }
+        });
+
+        btnAddDrug.addEventListener('click', addDrugFromCombo);
+
+        formEl.addEventListener('submit', function (e) {
+            if (selectedDrugs.length === 0) {
+                e.preventDefault();
+                showPickerError('Vui lòng thêm ít nhất một thuốc vào đơn trước khi lưu.');
+                drugPicker.focus();
+            }
+        });
+
+        // Nạp sẵn các thuốc đã chọn khi sửa đơn thuốc
+        for (const opt of drugPicker.options) {
+            if (opt.value && opt.getAttribute('data-preselected') === 'true') {
+                selectedDrugs.push({
+                    id: opt.value,
+                    name: opt.getAttribute('data-name') || opt.text,
+                    generic: opt.getAttribute('data-generic') || opt.text
+                });
+            }
+        }
+        renderSelectedDrugs();
+
         async function runAnalysis() {
-            const selected = Array.from(drugSelect.selectedOptions)
-                .map(opt => opt.getAttribute('data-generic') || opt.text)
-                .filter(Boolean);
+            const selected = selectedDrugs.map(d => d.generic).filter(Boolean);
             if (selected.length === 0) {
-                resultEl.innerHTML = '<div class="alert alert-info small mb-0">Vui lòng chọn ít nhất một thuốc ở danh sách bên trái để phân tích.</div>';
+                resultEl.innerHTML = '<div class="alert alert-info small mb-0">Vui lòng thêm ít nhất một thuốc vào đơn để phân tích.</div>';
                 return;
             }
             loadingEl.classList.remove('d-none');
@@ -180,10 +316,7 @@
         }
 
         btnAnalyze.addEventListener('click', runAnalysis);
-        drugSelect.addEventListener('change', function () {
-            if (drugSelect.selectedOptions.length > 0) runAnalysis();
-        });
-        if (drugSelect.selectedOptions.length > 0) {
+        if (selectedDrugs.length > 0) {
             runAnalysis();
         }
     })();
