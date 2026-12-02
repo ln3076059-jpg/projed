@@ -9,7 +9,7 @@
             <nav th:replace="~{fragments/layout :: topbar('/patients')}"></nav>
             <div class="container-fluid">
                 <div class="d-sm-flex align-items-center justify-content-between mb-4">
-                    <h1 class="h3 mb-0 text-gray-800" th:text="${isEdit ? 'Cập nhật Thông tin Bệnh nhân' : 'Thêm mới Bệnh nhân Minh họa'}"></h1>
+                    <h1 class="h3 mb-0 text-gray-800" th:text="${isEdit ? 'Cập nhật Thông tin Bệnh nhân' : 'Thêm mới Bệnh nhân'}"></h1>
                     <a th:href="@{/patients}" class="btn btn-secondary btn-sm btn-icon-split">
                         <span class="icon text-white-50"><i class="fas fa-arrow-left"></i></span>
                         <span class="text">Quay lại danh sách</span>
@@ -32,7 +32,7 @@
                                         </div>
                                         <div class="form-group col-md-8">
                                             <label class="font-weight-bold small text-gray-700">Họ và tên <span class="text-danger">*</span></label>
-                                            <input type="text" name="fullName" th:value="${patient.fullName}" class="form-control" placeholder="Nguyễn Văn A (Minh họa)" required>
+                                            <input type="text" name="fullName" th:value="${patient.fullName}" class="form-control" placeholder="Nguyễn Văn A" required>
                                         </div>
                                     </div>
                                     <div class="form-row">
@@ -54,7 +54,7 @@
                                     </div>
                                     <div class="form-group">
                                         <label class="font-weight-bold small text-gray-700">Địa chỉ / Khoa phòng</label>
-                                        <input type="text" name="address" th:value="${patient.address}" class="form-control" placeholder="Khoa Nội Tổng hợp (Minh họa)">
+                                        <input type="text" name="address" th:value="${patient.address}" class="form-control" placeholder="Khoa Nội Tổng hợp">
                                     </div>
                                     <hr>
                                     <div class="d-flex justify-content-end">
@@ -74,7 +74,7 @@
                             <div class="card-body">
                                 <h6 class="font-weight-bold text-info"><i class="fas fa-shield-alt mr-1"></i> Nguyên tắc bảo mật dữ liệu</h6>
                                 <p class="small text-gray-700 mb-0">
-                                    Không nhập thông tin định danh cá nhân thật của bệnh nhân ngoài bệnh viện. Dữ liệu tại đây chỉ dùng để kiểm thử quy trình lập hồ sơ và đơn thuốc minh họa.
+                                    Không nhập thông tin định danh cá nhân nhạy cảm bên ngoài bệnh viện. Dữ liệu tại đây chỉ dùng để quản lý hồ sơ và đơn thuốc thử nghiệm.
                                 </p>
                             </div>
                         </div>

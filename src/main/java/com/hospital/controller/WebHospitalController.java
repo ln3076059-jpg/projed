@@ -92,14 +92,14 @@ public class WebHospitalController {
         p.setPhone(phone != null ? phone.trim() : null);
         p.setAddress(address != null ? address.trim() : null);
         hospitalService.savePatient(p, auth.getName());
-        ra.addFlashAttribute("successMessage", (id != null ? "Đã cập nhật" : "Đã thêm") + " bệnh nhân minh họa " + fullName);
+        ra.addFlashAttribute("successMessage", (id != null ? "Đã cập nhật" : "Đã thêm") + " bệnh nhân " + fullName);
         return "redirect:/patients";
     }
 
     @PostMapping("/patients/{id}/delete")
     public String deletePatient(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
         hospitalService.deletePatient(id, auth.getName());
-        ra.addFlashAttribute("successMessage", "Đã xóa bệnh nhân minh họa.");
+        ra.addFlashAttribute("successMessage", "Đã xóa bệnh nhân.");
         return "redirect:/patients";
     }
 
@@ -225,7 +225,7 @@ public class WebHospitalController {
     }
 
     // =========================================================================
-    // 4. ĐƠN THUỐC MINH HỌA (Danh sách 5 cột + Tìm kiếm + Thêm/Sửa/Xóa)
+    // 4. QUẢN LÝ ĐƠN THUỐC (Danh sách 5 cột + Tìm kiếm + Thêm/Sửa/Xóa)
     // =========================================================================
     @GetMapping("/prescriptions")
     public String prescriptions(@RequestParam(defaultValue = "") String q, Model model) {
@@ -269,14 +269,14 @@ public class WebHospitalController {
             Authentication auth,
             RedirectAttributes ra) {
         hospitalService.savePrescription(id, admissionId, drugIds, status, notes, auth.getName());
-        ra.addFlashAttribute("successMessage", (id != null ? "Đã cập nhật" : "Đã lưu") + " đơn thuốc minh họa.");
+        ra.addFlashAttribute("successMessage", (id != null ? "Đã cập nhật" : "Đã lưu") + " đơn thuốc.");
         return "redirect:/prescriptions";
     }
 
     @PostMapping("/prescriptions/{id}/delete")
     public String deletePrescription(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
         hospitalService.deletePrescription(id, auth.getName());
-        ra.addFlashAttribute("successMessage", "Đã xóa đơn thuốc minh họa.");
+        ra.addFlashAttribute("successMessage", "Đã xóa đơn thuốc.");
         return "redirect:/prescriptions";
     }
 }

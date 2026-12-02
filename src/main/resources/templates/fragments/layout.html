@@ -61,7 +61,7 @@
              th:classappend="${activePage == 'patients' || activePage == 'drugs' || activePage == 'admissions' || activePage == 'prescriptions'} ? 'show'"
              data-parent="#accordionSidebar">
             <div class="bg-white py-2 collapse-inner rounded">
-                <h6 class="collapse-header">Danh mục minh họa:</h6>
+                <h6 class="collapse-header">Danh mục nghiệp vụ:</h6>
                 <a class="collapse-item" th:classappend="${activePage == 'patients'} ? 'active'" th:href="@{/patients}">2. Bệnh nhân</a>
                 <a class="collapse-item" th:classappend="${activePage == 'drugs'} ? 'active'" th:href="@{/drugs}">3. Danh mục thuốc</a>
                 <a class="collapse-item" th:classappend="${activePage == 'admissions'} ? 'active'" th:href="@{/admissions}">4. Hồ sơ điều trị</a>

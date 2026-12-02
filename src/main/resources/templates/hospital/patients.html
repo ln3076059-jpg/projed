@@ -9,21 +9,21 @@
             <nav th:replace="~{fragments/layout :: topbar('/patients')}"></nav>
             <div class="container-fluid">
                 <div class="d-sm-flex align-items-center justify-content-between mb-2">
-                    <h1 class="h3 mb-0 text-gray-800">Danh sách Bệnh nhân (Minh họa)</h1>
+                    <h1 class="h3 mb-0 text-gray-800">Danh sách Bệnh nhân</h1>
                     <a th:href="@{/patients/new}" class="btn btn-primary btn-icon-split btn-sm shadow-sm">
                         <span class="icon text-white-50"><i class="fas fa-user-plus"></i></span>
                         <span class="text">Thêm bệnh nhân</span>
                     </a>
                 </div>
                 <p class="mb-4 text-gray-600 small">
-                    Dữ liệu bệnh nhân phục vụ minh họa nghiệp vụ bệnh viện, tách biệt hoàn toàn với dữ liệu nghiên cứu MIMIC-III.
+                    Quản lý thông tin bệnh nhân nội trú phục vụ nghiệp vụ bệnh viện, tách biệt hoàn toàn với dữ liệu nghiên cứu MIMIC-III.
                 </p>
 
                 <div th:replace="~{fragments/layout :: alerts}"></div>
 
                 <div class="card shadow mb-4">
                     <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center">
-                        <h6 class="m-0 font-weight-bold text-primary">Bảng Bệnh nhân Minh họa (5 cột)</h6>
+                        <h6 class="m-0 font-weight-bold text-primary">Bảng Danh sách Bệnh nhân (5 cột)</h6>
                         <form method="get" th:action="@{/patients}" class="form-inline mt-2 mt-md-0">
                             <div class="input-group input-group-sm">
                                 <input type="text" name="q" th:value="${q}" class="form-control bg-light border-1 small"

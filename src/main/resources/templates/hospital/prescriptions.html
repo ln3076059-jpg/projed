@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Đơn thuốc minh họa')}"></head>
+<head th:replace="~{fragments/layout :: head('Quản lý đơn thuốc')}"></head>
 <body id="page-top">
 <div id="wrapper">
     <ul th:replace="~{fragments/layout :: sidebar(${activePage})}"></ul>
@@ -9,7 +9,7 @@
             <nav th:replace="~{fragments/layout :: topbar('/prescriptions')}"></nav>
             <div class="container-fluid">
                 <div class="d-sm-flex align-items-center justify-content-between mb-2">
-                    <h1 class="h3 mb-0 text-gray-800">Đơn thuốc Minh họa</h1>
+                    <h1 class="h3 mb-0 text-gray-800">Danh sách Đơn thuốc</h1>
                     <div>
                         <a th:href="@{/recommendations}" class="btn btn-success btn-icon-split btn-sm shadow-sm mr-2">
                             <span class="icon text-white-50"><i class="fas fa-search-plus"></i></span>
@@ -21,7 +21,7 @@
                         </a>
                     </div>
                 </div>
-                <p class="mb-4 text-gray-600 small">Quản lý đơn thuốc minh họa và chuyển sang tra cứu các thuốc thường xuất hiện cùng nhau.</p>
+                <p class="mb-4 text-gray-600 small">Quản lý đơn thuốc và chuyển sang tra cứu các thuốc thường xuất hiện cùng nhau.</p>
 
                 <div th:replace="~{fragments/layout :: alerts}"></div>
 
@@ -77,7 +77,7 @@
                                     <td class="hdm-action-col">
                                         <a th:href="@{/prescriptions/{id}/edit(id=${p.id})}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i> Sửa</a>
                                         <form th:action="@{/prescriptions/{id}/delete(id=${p.id})}" method="post" class="d-inline"
-                                              onsubmit="return confirm('Xóa đơn thuốc minh họa này?');">
+                                              onsubmit="return confirm('Xóa đơn thuốc này?');">
                                             <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i> Xóa</button>
                                         </form>
                                     </td>

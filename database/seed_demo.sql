@@ -25,61 +25,61 @@ INSERT IGNORE INTO `user_roles` (`user_id`, `role_id`) VALUES
   (1, 1),
   (2, 2);
 
--- 3. Bệnh nhân minh họa (is_demo = 1)
+-- 3. Bệnh nhân (is_demo = 1)
 INSERT INTO `patients` (`id`, `patient_code`, `full_name`, `gender`, `date_of_birth`, `phone`, `address`, `is_demo`) VALUES
-  (1, 'BN-DEMO-001', 'Bệnh nhân Minh họa A', 'Nam', '1962-05-14', '0900-000-001', 'Khoa Nội Tổng hợp', 1),
-  (2, 'BN-DEMO-002', 'Bệnh nhân Minh họa B', 'Nữ', '1958-11-22', '0900-000-002', 'Khoa Tim mạch', 1),
-  (3, 'BN-DEMO-003', 'Bệnh nhân Minh họa C', 'Nam', '1970-03-08', '0900-000-003', 'Khoa Hồi sức tích cực', 1)
+  (1, 'BN-DEMO-001', 'Bệnh nhân A', 'Nam', '1962-05-14', '0900-000-001', 'Khoa Nội Tổng hợp', 1),
+  (2, 'BN-DEMO-002', 'Bệnh nhân B', 'Nữ', '1958-11-22', '0900-000-002', 'Khoa Tim mạch', 1),
+  (3, 'BN-DEMO-003', 'Bệnh nhân C', 'Nam', '1970-03-08', '0900-000-003', 'Khoa Hồi sức tích cực', 1)
 ON DUPLICATE KEY UPDATE
   `full_name` = VALUES(`full_name`),
   `gender` = VALUES(`gender`),
   `address` = VALUES(`address`);
 
--- 4. Đợt nhập viện minh họa (is_demo = 1)
+-- 4. Đợt nhập viện (is_demo = 1)
 INSERT INTO `admissions` (`id`, `admission_code`, `patient_id`, `admission_date`, `discharge_date`, `department`, `status`, `notes`, `is_demo`) VALUES
-  (1, 'NV-DEMO-001', 1, '2026-01-10 08:30:00', NULL, 'Khoa Tim mạch', 'ACTIVE', 'Hồ sơ minh họa chức năng quản lý bệnh viện', 1),
-  (2, 'NV-DEMO-002', 2, '2026-01-12 10:15:00', NULL, 'Khoa Hồi sức tích cực', 'ACTIVE', 'Hồ sơ minh họa chức năng quản lý bệnh viện', 1),
-  (3, 'NV-DEMO-003', 3, '2026-01-15 14:00:00', '2026-01-22 09:00:00', 'Khoa Nội Tổng hợp', 'DISCHARGED', 'Hồ sơ minh họa đã xuất viện', 1)
+  (1, 'NV-DEMO-001', 1, '2026-01-10 08:30:00', NULL, 'Khoa Tim mạch', 'ACTIVE', 'Hồ sơ điều trị nội trú', 1),
+  (2, 'NV-DEMO-002', 2, '2026-01-12 10:15:00', NULL, 'Khoa Hồi sức tích cực', 'ACTIVE', 'Hồ sơ điều trị nội trú', 1),
+  (3, 'NV-DEMO-003', 3, '2026-01-15 14:00:00', '2026-01-22 09:00:00', 'Khoa Nội Tổng hợp', 'DISCHARGED', 'Hồ sơ đã xuất viện', 1)
 ON DUPLICATE KEY UPDATE
   `department` = VALUES(`department`),
   `status` = VALUES(`status`),
   `notes` = VALUES(`notes`);
 
--- 5. Chẩn đoán minh họa (is_demo = 1)
+-- 5. Chẩn đoán (is_demo = 1)
 INSERT INTO `diagnoses` (`id`, `admission_id`, `icd_code`, `diagnosis_name`, `is_demo`) VALUES
-  (1, 1, 'I10', 'Tăng huyết áp nguyên phát (Minh họa)', 1),
-  (2, 2, 'I50', 'Suy tim (Minh họa)', 1),
-  (3, 3, 'E11', 'Đái tháo đường type 2 (Minh họa)', 1)
+  (1, 1, 'I10', 'Tăng huyết áp nguyên phát', 1),
+  (2, 2, 'I50', 'Suy tim', 1),
+  (3, 3, 'E11', 'Đái tháo đường type 2', 1)
 ON DUPLICATE KEY UPDATE `diagnosis_name` = VALUES(`diagnosis_name`);
 
--- 6. Danh mục thuốc minh họa
+-- 6. Danh mục thuốc
 INSERT INTO `drugs` (`id`, `drug_code`, `drug_name`, `generic_name`, `drug_type`, `route`, `unit`, `description`, `active`, `is_demo`) VALUES
-  (1, 'DRUG_ASPIRIN', 'Aspirin', 'ASPIRIN', 'MAIN', 'PO', 'mg', 'Thuốc minh họa đối chiếu danh mục chuẩn hóa', 1, 1),
-  (2, 'DRUG_FUROSEMIDE', 'Furosemide', 'FUROSEMIDE', 'MAIN', 'IV/PO', 'mg', 'Thuốc minh họa đối chiếu danh mục chuẩn hóa', 1, 1),
-  (3, 'DRUG_POTASSIUM_CHLORIDE', 'Potassium Chloride', 'POTASSIUM CHLORIDE', 'MAIN', 'PO/IV', 'mEq', 'Thuốc minh họa đối chiếu danh mục chuẩn hóa', 1, 1),
-  (4, 'DRUG_HEPARIN', 'Heparin', 'HEPARIN', 'MAIN', 'IV/SC', 'units', 'Thuốc minh họa đối chiếu danh mục chuẩn hóa', 1, 1),
-  (5, 'DRUG_METOPROLOL', 'Metoprolol', 'METOPROLOL', 'MAIN', 'PO/IV', 'mg', 'Thuốc minh họa đối chiếu danh mục chuẩn hóa', 1, 1),
-  (6, 'DRUG_INSULIN', 'Insulin', 'INSULIN', 'MAIN', 'SC/IV', 'units', 'Thuốc minh họa đối chiếu danh mục chuẩn hóa', 1, 1),
-  (7, 'DRUG_VANCOMYCIN', 'Vancomycin', 'VANCOMYCIN', 'MAIN', 'IV', 'mg', 'Thuốc minh họa đối chiếu danh mục chuẩn hóa', 1, 1),
-  (8, 'DRUG_ACETAMINOPHEN', 'Acetaminophen', 'ACETAMINOPHEN', 'MAIN', 'PO', 'mg', 'Thuốc minh họa đối chiếu danh mục chuẩn hóa', 1, 1),
-  (9, 'DRUG_OMEPRAZOLE', 'Omeprazole', 'OMEPRAZOLE', 'MAIN', 'PO/IV', 'mg', 'Thuốc minh họa đối chiếu danh mục chuẩn hóa', 1, 1),
-  (10, 'DRUG_MAGNESIUM_SULFATE', 'Magnesium Sulfate', 'MAGNESIUM SULFATE', 'MAIN', 'IV', 'g', 'Thuốc minh họa đối chiếu danh mục chuẩn hóa', 1, 1)
+  (1, 'DRUG_ASPIRIN', 'Aspirin', 'ASPIRIN', 'MAIN', 'PO', 'mg', 'Thuốc đối chiếu danh mục chuẩn hóa', 1, 1),
+  (2, 'DRUG_FUROSEMIDE', 'Furosemide', 'FUROSEMIDE', 'MAIN', 'IV/PO', 'mg', 'Thuốc đối chiếu danh mục chuẩn hóa', 1, 1),
+  (3, 'DRUG_POTASSIUM_CHLORIDE', 'Potassium Chloride', 'POTASSIUM CHLORIDE', 'MAIN', 'PO/IV', 'mEq', 'Thuốc đối chiếu danh mục chuẩn hóa', 1, 1),
+  (4, 'DRUG_HEPARIN', 'Heparin', 'HEPARIN', 'MAIN', 'IV/SC', 'units', 'Thuốc đối chiếu danh mục chuẩn hóa', 1, 1),
+  (5, 'DRUG_METOPROLOL', 'Metoprolol', 'METOPROLOL', 'MAIN', 'PO/IV', 'mg', 'Thuốc đối chiếu danh mục chuẩn hóa', 1, 1),
+  (6, 'DRUG_INSULIN', 'Insulin', 'INSULIN', 'MAIN', 'SC/IV', 'units', 'Thuốc đối chiếu danh mục chuẩn hóa', 1, 1),
+  (7, 'DRUG_VANCOMYCIN', 'Vancomycin', 'VANCOMYCIN', 'MAIN', 'IV', 'mg', 'Thuốc đối chiếu danh mục chuẩn hóa', 1, 1),
+  (8, 'DRUG_ACETAMINOPHEN', 'Acetaminophen', 'ACETAMINOPHEN', 'MAIN', 'PO', 'mg', 'Thuốc đối chiếu danh mục chuẩn hóa', 1, 1),
+  (9, 'DRUG_OMEPRAZOLE', 'Omeprazole', 'OMEPRAZOLE', 'MAIN', 'PO/IV', 'mg', 'Thuốc đối chiếu danh mục chuẩn hóa', 1, 1),
+  (10, 'DRUG_MAGNESIUM_SULFATE', 'Magnesium Sulfate', 'MAGNESIUM SULFATE', 'MAIN', 'IV', 'g', 'Thuốc đối chiếu danh mục chuẩn hóa', 1, 1)
 ON DUPLICATE KEY UPDATE
   `drug_name` = VALUES(`drug_name`),
   `generic_name` = VALUES(`generic_name`),
   `description` = VALUES(`description`);
 
--- 7. Đơn thuốc minh họa (is_demo = 1)
+-- 7. Đơn thuốc (is_demo = 1)
 INSERT INTO `prescriptions` (`id`, `prescription_code`, `admission_id`, `patient_id`, `doctor_id`, `status`, `notes`, `is_demo`) VALUES
-  (1, 'DT-DEMO-001', 1, 1, 2, 'SAVED', 'Đơn thuốc minh họa để thử chức năng tra cứu tổ hợp thuốc', 1),
-  (2, 'DT-DEMO-002', 2, 2, 2, 'SAVED', 'Đơn thuốc minh họa để thử chức năng tra cứu tổ hợp thuốc', 1)
+  (1, 'DT-DEMO-001', 1, 1, 2, 'SAVED', 'Đơn thuốc phục vụ tra cứu tổ hợp thuốc', 1),
+  (2, 'DT-DEMO-002', 2, 2, 2, 'SAVED', 'Đơn thuốc phục vụ tra cứu tổ hợp thuốc', 1)
 ON DUPLICATE KEY UPDATE `notes` = VALUES(`notes`);
 
 INSERT INTO `prescription_details` (`id`, `prescription_id`, `drug_id`, `dose_value`, `dose_unit`, `frequency`, `duration_days`, `notes`) VALUES
-  (1, 1, 1, '81', 'mg', '1 lần/ngày', 7, 'Minh họa'),
-  (2, 1, 5, '25', 'mg', '2 lần/ngày', 7, 'Minh họa'),
-  (3, 2, 2, '40', 'mg', '1 lần/ngày', 5, 'Minh họa'),
-  (4, 2, 3, '20', 'mEq', '1 lần/ngày', 5, 'Minh họa')
+  (1, 1, 1, '81', 'mg', '1 lần/ngày', 7, 'Theo chỉ định'),
+  (2, 1, 5, '25', 'mg', '2 lần/ngày', 7, 'Theo chỉ định'),
+  (3, 2, 2, '40', 'mg', '1 lần/ngày', 5, 'Theo chỉ định'),
+  (4, 2, 3, '20', 'mEq', '1 lần/ngày', 5, 'Theo chỉ định')
 ON DUPLICATE KEY UPDATE
   `dose_value` = VALUES(`dose_value`),
   `frequency` = VALUES(`frequency`),

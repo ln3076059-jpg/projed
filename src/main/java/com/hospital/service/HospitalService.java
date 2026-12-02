@@ -105,7 +105,7 @@ public class HospitalService {
             drugRepository.flush();
             auditLogService.log(username, "DELETE_DRUG", "Drug#" + id, code);
         } catch (DataIntegrityViolationException ex) {
-            throw new BusinessValidationException("Không thể xóa thuốc '" + d.getDrugName() + "' vì đang được sử dụng trong đơn thuốc minh họa.");
+            throw new BusinessValidationException("Không thể xóa thuốc '" + d.getDrugName() + "' vì đang được sử dụng trong đơn thuốc.");
         }
     }
 
@@ -151,7 +151,7 @@ public class HospitalService {
             detail.setDrug(drug);
             detail.setDoseValue("Theo chỉ định");
             detail.setDoseUnit(drug.getUnit() != null ? drug.getUnit() : "đơn vị");
-            detail.setFrequency("Minh họa");
+            detail.setFrequency("Theo chỉ định");
             detail.setDurationDays(5);
             p.getDetails().add(detail);
         }
